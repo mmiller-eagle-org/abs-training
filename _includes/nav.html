@@ -9,13 +9,13 @@
     <!-- TOP NAVIGATION BAR -->
     <nav class="bg-abs-blue-dark border-b border-white/10" aria-label="Primary navigation">
         <div class="container mx-auto px-6 lg:px-8">
-            <div class="max-w-5xl mx-auto flex items-center justify-between min-h-[72px] py-3 gap-3 sm:gap-6">
+            <div class="flex items-center min-h-[72px] py-3 gap-3 sm:gap-6">
                 <a href="{{ '/' | relative_url }}" class="shrink-0 inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-abs-blue-dark rounded-sm" aria-label="ABS &amp; Affiliated Companies Training home">
                     <!-- ABS Training wordmark (white on transparent, 1950 x 376); the link names it, so the image alt is empty -->
                     <picture><source type="image/webp" srcset="{{ '/assets/abs-training-logo-white-480.webp' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.webp' | relative_url }} 720w" sizes="(min-width: 1024px) 249px, (min-width: 640px) 208px, 187px"><img src="{{ '/assets/abs-training-logo-white-480.png' | relative_url }}" srcset="{{ '/assets/abs-training-logo-white-480.png' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.png' | relative_url }} 720w" sizes="(min-width: 1024px) 249px, (min-width: 640px) 208px, 187px" alt="" width="1950" height="376" class="h-9 sm:h-10 lg:h-12 w-auto"></picture>
                 </a>
 
-                <div class="hidden lg:flex items-center gap-7 text-xs font-bold uppercase tracking-wider text-white/85">
+                <div class="hidden lg:flex ml-auto items-center gap-7 text-xs font-bold uppercase tracking-wider text-white/85">
                     <a href="/#industries-title" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Industries</a>
                     <a href="{{ '/courses/' | relative_url }}"{% if nav_courses_current %} aria-current="{{ nav_courses_current }}"{% endif %} class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">Courses</a>
                     <a href="/#why-title" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Why ABS</a>
@@ -23,7 +23,7 @@
                 </div>
 
                 <!-- Below 640px the wide wordmark, Log in and menu button don't fit side by side, so Log in moves into the phone menu -->
-                <div class="shrink-0 flex items-center gap-3">
+                <div class="shrink-0 ml-auto lg:ml-0 flex items-center gap-3">
                     <a href="{{ '/courses/' | relative_url }}"{% if nav_courses_current %} aria-current="{{ nav_courses_current }}"{% endif %} class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white/90 hover:text-white px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">
                         Course Catalog
                     </a>

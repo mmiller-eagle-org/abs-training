@@ -229,7 +229,7 @@
         var searching = !shown.length && isSearching();
         results.textContent = '';
         if (shown.length) {
-            var list = el('ul', 'grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6');
+            var list = el('ul', 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6');
             // Safari drops list semantics when list-style is none
             list.setAttribute('role', 'list');
             shown.forEach(function (m) { list.appendChild(card(m)); });
@@ -321,7 +321,7 @@
     clearButton.addEventListener('click', clearAll);
 
     function showLoading() {
-        var grid = el('div', 'grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6');
+        var grid = el('div', 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6');
         grid.setAttribute('aria-hidden', 'true');
         for (var i = 0; i < 6; i++) {
             var row = el('div', 'space-y-3 rounded-lg border border-gray-200 border-t-4 border-t-gray-200 bg-white p-6 animate-pulse');
