@@ -249,13 +249,13 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 | [#21](https://github.com/mmiller-eagle-org/abs-training/pull/21) | Nov 18 | Course photos copied from the portal by the daily sync into `assets/images/courses/`, shown on course pages, catalog cards and Featured Courses |
 | [#22](https://github.com/mmiller-eagle-org/abs-training/pull/22) | Nov 19 | ABS training graphics: header banner on the home hero, new Marine, Offshore and Government artwork on white tiles, Setting The Standard artwork, blue tile pattern on page headers, grey pattern behind Training by Industry and How Can We Help, colorful pattern behind the newsletter band; no images load from eagle.org or Unsplash any more |
 | [#23](https://github.com/mmiller-eagle-org/abs-training/pull/23) | Nov 19 | Setting The Standard For Training: artwork on the left as the card's edge, white card body continuing to the right (stacked on tablets and phones) |
-| [#24](https://github.com/mmiller-eagle-org/abs-training/pull/24) | **open** | Color accents (option A): colorful-pattern heading bars and strips, ABS yellow Featured card tops; frosted-glass home hero panel |
+| [#24](https://github.com/mmiller-eagle-org/abs-training/pull/24) | Nov 19 | Color accents (option A): colorful-pattern heading bars and strips, ABS yellow Featured card tops; frosted-glass home hero panel |
 | [#25](https://github.com/mmiller-eagle-org/abs-training/pull/25) | Nov 19 | Setting The Standard on phones and tablets: one white card with the artwork at its top (no empty space beside the slanted frame) |
-| #26 | **open** | Privacy Policy page at `/privacy/`: the ABS privacy policy from eagle.org plus the Google Analytics and Google ads opt-out sentence (Wrike "Update Training Privacy Policy"); footer and Cookie Policy link to it |
-| #27 | **open** | Header and footer logo: the ABS & Affiliated Companies Training wordmark; Log In moves into the phone menu below 640px; footer logo links to the training home page |
-| #28 | **open** | Contact Us page: removed the "Prefer Email?" card from the sidebar |
-| #29 | **open** | Portal test courses (titles ending in TEST) are skipped by the sync and the catalog; removed the live Process Safety Management TEST page |
-| #30 | **open** | Class locations match the portal: each class shows its Seertech location ("Virtual Classroom, Greece", "Classroom or Virtual Classroom, Singapore") on course pages and Featured Courses |
+| [#26](https://github.com/mmiller-eagle-org/abs-training/pull/26) | Dec 2 | Privacy Policy page at `/privacy/`: the ABS privacy policy from eagle.org plus the Google Analytics and Google ads opt-out sentence (Wrike "Update Training Privacy Policy"); footer and Cookie Policy link to it |
+| [#27](https://github.com/mmiller-eagle-org/abs-training/pull/27) | Dec 2 | Header and footer logo: the ABS & Affiliated Companies Training wordmark; Log In moves into the phone menu below 640px; footer logo links to the training home page |
+| [#28](https://github.com/mmiller-eagle-org/abs-training/pull/28) | Dec 2 | Contact Us page: removed the "Prefer Email?" card from the sidebar |
+| [#29](https://github.com/mmiller-eagle-org/abs-training/pull/29) | Dec 2 | Portal test courses (titles ending in TEST) are skipped by the sync and the catalog; removed the live Process Safety Management TEST page |
+| [#30](https://github.com/mmiller-eagle-org/abs-training/pull/30) | Dec 2 | Class locations match the portal: each class shows its Seertech location ("Virtual Classroom, Greece", "Classroom or Virtual Classroom, Singapore") on course pages and Featured Courses |
 
 ## Outstanding items
 
