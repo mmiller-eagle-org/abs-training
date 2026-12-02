@@ -34,7 +34,7 @@
             <div class="max-w-5xl mx-auto mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-gray-300">
                 <p>&copy; 2026 American Bureau of Shipping. All rights reserved.</p>
                 <div class="flex flex-wrap items-center gap-6">
-                    <a href="https://ww2.eagle.org/en/legal-privacy.html" target="_blank" rel="noopener noreferrer" class="py-2 sm:py-0 hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a>
+                    <a href="{{ '/privacy/' | relative_url }}" class="py-2 sm:py-0 hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Privacy Policy</a>
                     <a href="https://ww2.eagle.org/en/terms-of-use.html" target="_blank" rel="noopener noreferrer" class="py-2 sm:py-0 hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Terms of Use<span class="sr-only"> (opens in a new tab)</span></a>
                     <a href="{{ '/cookie-policy/' | relative_url }}" class="py-2 sm:py-0 hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Cookie Policy</a>
                     {% if site.analytics.gtm_id and site.analytics.gtm_id != "" %}
