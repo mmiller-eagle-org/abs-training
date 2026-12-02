@@ -165,7 +165,7 @@ New portal courses get a page automatically the next day, and a course removed f
   - `isEOI` `Y` is a "Register Interest" entry, not a class. Offerings named `zzz_UAT…` are test data and are skipped.
   - `offeringType` `S` (self-paced online) and `H` (online bundle) offerings are open all the time and are not listed as classes; the panel shows Enroll Now instead.
   - `openSeats` of 9999999 means unlimited (hidden); 5 or fewer shows "Only N seats left".
-  - For virtual classes, `location` is a host room such as "ABS Training Virtual Classroom Greece", so it is hidden.
+  - `location` is shown on each class so it matches the portal (`placeLabel` in `assets/js/course-offerings.js`, used by course pages and Featured Courses). Seertech room names are tidied: "ABS Training Virtual Classroom Greece" shows as "Virtual Classroom, Greece"; a class offered both ways ("ABS Training Classroom Singapore, ABS Training Virtual Classroom Singapore") shows as "Classroom or Virtual Classroom, Singapore" with a pin icon. Any other location is shown as written; a blank one shows just the format. Location is per class, so it is read live, not by the daily sync. As of December 2, 2026 one classroom class (Maritime Risk Assessment, 226074833) has no location on the portal.
   - Prices vary by region and currency, so they are not shown.
   - The feed labels China time "CST" (GMT+8), which US readers take as US Central, so times always show the GMT offset.
   - Requests time out after 10 seconds and show a "Dates Unavailable" message with a catalog link.
@@ -249,6 +249,7 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 | [#23](https://github.com/mmiller-eagle-org/abs-training/pull/23) | Nov 19 | Setting The Standard For Training: artwork on the left as the card's edge, white card body continuing to the right (stacked on tablets and phones) |
 | [#24](https://github.com/mmiller-eagle-org/abs-training/pull/24) | **open** | Color accents (option A): colorful-pattern heading bars and strips, ABS yellow Featured card tops; frosted-glass home hero panel |
 | #25 | **open** | Setting The Standard on phones and tablets: one white card with the artwork at its top (no empty space beside the slanted frame) |
+| #30 | **open** | Class locations match the portal: each class shows its Seertech location ("Virtual Classroom, Greece", "Classroom or Virtual Classroom, Singapore") on course pages and Featured Courses |
 
 ## Outstanding items
 

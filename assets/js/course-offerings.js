@@ -87,19 +87,40 @@
         return 'Virtual';
     }
 
-    // Virtual classes report a host room such as "ABS Training Virtual Classroom Greece" as their location
-    function venue(o) {
+    // The class's location as the portal lists it. Seertech names its rooms "ABS Training Virtual Classroom Greece"
+    // or "ABS Training Classroom Singapore"; a class offered both ways lists both, separated by commas.
+    // Returns [{ room: 'Virtual Classroom' | 'Classroom' | '', place }], or [] when the location is blank.
+    // Any other location (a street address such as "Houston, TX") is kept whole.
+    function rooms(o) {
         var location = (o.location || '').trim();
-        return location && !/virtual classroom/i.test(location) ? location : '';
+        if (!location) return [];
+        var ROOM = /^(?:ABS Training\s+)?(Virtual Classroom|Classroom)\s+(.+)$/i;
+        var parts = location.split(',').map(function (part) { return ROOM.exec(part.trim()); });
+        if (!parts.every(Boolean)) return [{ room: '', place: location }];
+        return parts.map(function (m) {
+            return { room: /virtual/i.test(m[1]) ? 'Virtual Classroom' : 'Classroom', place: m[2].trim() };
+        });
     }
 
+    // "Virtual Classroom, Greece", "Classroom or Virtual Classroom, Singapore", "Classroom, Houston";
+    // just the format ("Virtual") when the portal gives no location
     function placeLabel(o) {
-        var place = venue(o);
-        return place ? formatLabel(o) + ', ' + place : formatLabel(o);
+        var list = rooms(o);
+        if (!list.length) return formatLabel(o);
+        var named = function (r) { return r.room || formatLabel(o); };
+        var samePlace = list.every(function (r) { return r.place === list[0].place; });
+        if (samePlace) {
+            var kinds = list.map(named).filter(function (k, i, all) { return all.indexOf(k) === i; });
+            return kinds.join(' or ') + ', ' + list[0].place;
+        }
+        return list.map(function (r) { return named(r) + ', ' + r.place; }).join('; ');
     }
 
+    // A pin when the class meets in person somewhere, a laptop for virtual-only classes
     function placeIcon(o) {
-        if (venue(o)) return 'location_on';
+        var list = rooms(o);
+        var inPerson = list.some(function (r) { return r.room === 'Classroom' || (!r.room && formatLabel(o) === 'Classroom'); });
+        if (inPerson) return 'location_on';
         return formatLabel(o) === 'Classroom' ? 'groups' : 'laptop_windows';
     }
 
