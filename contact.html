@@ -106,10 +106,10 @@ permalink: /contact/
                 </noscript>
             </section>
 
-            <!-- The home page's "How Can We Help?" cards, with an email card in place of Contact Us -->
+            <!-- The home page's "How Can We Help?" cards, without the Contact Us card (this is the contact page) -->
             <aside aria-labelledby="contact-help-title">
                 <h2 id="contact-help-title" class="text-lg text-abs-blue uppercase tracking-tight mb-5"><span class="font-light">How can we</span> <span class="font-extrabold">help?</span></h2>
-                {% include help-cards.html email=true stack=true %}
+                {% include help-cards.html skip_contact=true stack=true %}
             </aside>
         </div>
     </div>

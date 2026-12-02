@@ -1,0 +1,35 @@
+---
+layout: default
+title: Privacy Policy
+description: How ABS collects, uses and protects personal information, including on abs-training.com.
+permalink: /privacy/
+last_updated: February 23, 2022
+last_updated_iso: 2022-02-23
+---
+<!-- PAGE HEADER -->
+<section class="relative overflow-hidden bg-abs-blue" aria-labelledby="policy-title">
+    {% include page-header-bg.html %}
+    <div class="relative container mx-auto px-6 lg:px-8 py-12 lg:py-16">
+        <div class="max-w-3xl mx-auto">
+            <nav aria-label="Breadcrumb" class="mb-6">
+                <ol class="flex flex-wrap items-center gap-2 text-xs font-medium text-white/80">
+                    <li><a href="{{ '/' | relative_url }}" class="hover:text-white focus-visible:outline-none focus-visible:underline">Home</a></li>
+                    <li aria-hidden="true">/</li>
+                    <li aria-current="page" class="text-white">Privacy Policy</li>
+                </ol>
+            </nav>
+            <p class="eyebrow text-white mb-4">Legal</p>
+            <h1 id="policy-title" class="text-3xl lg:text-5xl font-extrabold text-white leading-tight mb-4">Privacy Policy</h1>
+            <p class="text-sm text-white/80">Last updated <time datetime="{{ page.last_updated_iso }}">{{ page.last_updated }}</time></p>
+        </div>
+    </div>
+</section>
+
+<!-- POLICY: the text lives in _includes/privacy-policy-content.html so a new version can be dropped in -->
+<div class="py-12 lg:py-16 bg-white">
+    <div class="container mx-auto px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto space-y-12 font-serif text-gray-700 leading-relaxed">
+{% include privacy-policy-content.html %}
+        </div>
+    </div>
+</div>
