@@ -55,7 +55,7 @@ Notes:
 | `_includes/upcoming-classes.html`, `assets/js/upcoming-classes.js` | The Upcoming Classes panel, shared by course pages and the course view page |
 | `_includes/site-courses-json.html` | Writes the `_courses/` pages into the catalog and view pages as JSON, so they merge with the portal list |
 | `_includes/head.html` | Meta tags, Tailwind config with brand colors, shared `.btn`, `.tag` and `.eyebrow` styles |
-| `_includes/help-cards.html` | The "How Can We Help?" cards, shared by the home page (three across) and the Contact Us sidebar (stacked, with an email card in place of Contact Us) |
+| `_includes/help-cards.html` | The "How Can We Help?" cards, shared by the home page (three across) and the Contact Us sidebar (stacked, Course Catalog and Course Calendar only; the "Prefer Email?" card was removed in December 2026. The email address still shows on /contact/ if the form fails to load) |
 | `_includes/nav.html`, `footer.html` | Header: Industries, Courses, Why ABS, **Contact Us** (`/contact/`; was "Support" linking to the home page section until November 6, 2026), Course Catalog, Log In. Menu button below 1024px; Log In moves into the menu below 360px. Course links get `aria-current` in `/courses/`, Contact Us on `/contact/` ("page") and the Thank You page ("location"). And footer |
 | `assets/abs-training-logo-white.png` (+ `-480`, `-720` PNG and WebP) | ABS & Affiliated Companies **Training** wordmark (white on transparent, 1950 x 376), in the header and footer since December 2026. 36px tall on phones, 40px on tablets, 48px on desktop and in the footer. Below 640px Log In moves into the phone menu so the wide wordmark fits. The footer logo links to the training home page |
 | `_includes/consent-banner.html`, `assets/js/consent.js` | Cookie banner and the Cookie Settings button |
@@ -253,6 +253,7 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 | [#25](https://github.com/mmiller-eagle-org/abs-training/pull/25) | Nov 19 | Setting The Standard on phones and tablets: one white card with the artwork at its top (no empty space beside the slanted frame) |
 | #26 | **open** | Privacy Policy page at `/privacy/`: the ABS privacy policy from eagle.org plus the Google Analytics and Google ads opt-out sentence (Wrike "Update Training Privacy Policy"); footer and Cookie Policy link to it |
 | #27 | **open** | Header and footer logo: the ABS & Affiliated Companies Training wordmark; Log In moves into the phone menu below 640px; footer logo links to the training home page |
+| #28 | **open** | Contact Us page: removed the "Prefer Email?" card from the sidebar |
 
 ## Outstanding items
 
