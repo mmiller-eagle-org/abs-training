@@ -167,7 +167,7 @@ New portal courses get a page automatically the next day, and a course removed f
   - `isEOI` `Y` is a "Register Interest" entry, not a class. Offerings named `zzz_UAT…` are test data and are skipped.
   - `offeringType` `S` (self-paced online) and `H` (online bundle) offerings are open all the time and are not listed as classes; the panel shows Enroll Now instead.
   - `openSeats` of 9999999 means unlimited (hidden); 5 or fewer shows "Only N seats left".
-  - For virtual classes, `location` is a host room such as "ABS Training Virtual Classroom Greece", so it is hidden.
+  - `location` is shown on each class so it matches the portal (`placeLabel` in `assets/js/course-offerings.js`, used by course pages and Featured Courses). Seertech room names are tidied: "ABS Training Virtual Classroom Greece" shows as "Virtual Classroom, Greece"; a class offered both ways ("ABS Training Classroom Singapore, ABS Training Virtual Classroom Singapore") shows as "Classroom or Virtual Classroom, Singapore" with a pin icon. Any other location is shown as written; a blank one shows just the format. Location is per class, so it is read live, not by the daily sync. As of December 2, 2026 one classroom class (Maritime Risk Assessment, 226074833) has no location on the portal.
   - Prices vary by region and currency, so they are not shown.
   - The feed labels China time "CST" (GMT+8), which US readers take as US Central, so times always show the GMT offset.
   - Requests time out after 10 seconds and show a "Dates Unavailable" message with a catalog link.
@@ -249,12 +249,13 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 | [#21](https://github.com/mmiller-eagle-org/abs-training/pull/21) | Nov 18 | Course photos copied from the portal by the daily sync into `assets/images/courses/`, shown on course pages, catalog cards and Featured Courses |
 | [#22](https://github.com/mmiller-eagle-org/abs-training/pull/22) | Nov 19 | ABS training graphics: header banner on the home hero, new Marine, Offshore and Government artwork on white tiles, Setting The Standard artwork, blue tile pattern on page headers, grey pattern behind Training by Industry and How Can We Help, colorful pattern behind the newsletter band; no images load from eagle.org or Unsplash any more |
 | [#23](https://github.com/mmiller-eagle-org/abs-training/pull/23) | Nov 19 | Setting The Standard For Training: artwork on the left as the card's edge, white card body continuing to the right (stacked on tablets and phones) |
-| [#24](https://github.com/mmiller-eagle-org/abs-training/pull/24) | **open** | Color accents (option A): colorful-pattern heading bars and strips, ABS yellow Featured card tops; frosted-glass home hero panel |
+| [#24](https://github.com/mmiller-eagle-org/abs-training/pull/24) | Nov 19 | Color accents (option A): colorful-pattern heading bars and strips, ABS yellow Featured card tops; frosted-glass home hero panel |
 | [#25](https://github.com/mmiller-eagle-org/abs-training/pull/25) | Nov 19 | Setting The Standard on phones and tablets: one white card with the artwork at its top (no empty space beside the slanted frame) |
-| #26 | **open** | Privacy Policy page at `/privacy/`: the ABS privacy policy from eagle.org plus the Google Analytics and Google ads opt-out sentence (Wrike "Update Training Privacy Policy"); footer and Cookie Policy link to it |
-| #27 | **open** | Header and footer logo: the ABS & Affiliated Companies Training wordmark; Log In moves into the phone menu below 640px; footer logo links to the training home page |
-| #28 | **open** | Contact Us page: removed the "Prefer Email?" card from the sidebar |
-| #29 | **open** | Portal test courses (titles ending in TEST) are skipped by the sync and the catalog; removed the live Process Safety Management TEST page |
+| [#26](https://github.com/mmiller-eagle-org/abs-training/pull/26) | Dec 2 | Privacy Policy page at `/privacy/`: the ABS privacy policy from eagle.org plus the Google Analytics and Google ads opt-out sentence (Wrike "Update Training Privacy Policy"); footer and Cookie Policy link to it |
+| [#27](https://github.com/mmiller-eagle-org/abs-training/pull/27) | Dec 2 | Header and footer logo: the ABS & Affiliated Companies Training wordmark; Log In moves into the phone menu below 640px; footer logo links to the training home page |
+| [#28](https://github.com/mmiller-eagle-org/abs-training/pull/28) | Dec 2 | Contact Us page: removed the "Prefer Email?" card from the sidebar |
+| [#29](https://github.com/mmiller-eagle-org/abs-training/pull/29) | Dec 2 | Portal test courses (titles ending in TEST) are skipped by the sync and the catalog; removed the live Process Safety Management TEST page |
+| [#30](https://github.com/mmiller-eagle-org/abs-training/pull/30) | Dec 2 | Class locations match the portal: each class shows its Seertech location ("Virtual Classroom, Greece", "Classroom or Virtual Classroom, Singapore") on course pages and Featured Courses |
 
 ## Outstanding items
 
