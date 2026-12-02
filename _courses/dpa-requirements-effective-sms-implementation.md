@@ -8,7 +8,7 @@ course_id: "226074836"
 code: "C-ARC008"
 tag: "Maritime"
 duration: "2 days"
-format: "Classroom and Virtual Class"
+format: "Virtual Class"
 objectives:
   - "Describe the ISM Code and its legal implications."
   - "Identify pertinent mandatory legislation and applicable codes, guidelines and standards."
