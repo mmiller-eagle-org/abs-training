@@ -55,7 +55,7 @@ Notes:
 | `_includes/upcoming-classes.html`, `assets/js/upcoming-classes.js` | The Upcoming Classes panel, shared by course pages and the course view page |
 | `_includes/site-courses-json.html` | Writes the `_courses/` pages into the catalog and view pages as JSON, so they merge with the portal list |
 | `_includes/head.html` | Meta tags, Tailwind config with brand colors, shared `.btn`, `.tag` and `.eyebrow` styles |
-| `_includes/help-cards.html` | The "How Can We Help?" cards, shared by the home page (three across) and the Contact Us sidebar (stacked, with an email card in place of Contact Us) |
+| `_includes/help-cards.html` | The "How Can We Help?" cards, shared by the home page (three across) and the Contact Us sidebar (stacked, Course Catalog and Course Calendar only; the "Prefer Email?" card was removed in December 2026. The email address still shows on /contact/ if the form fails to load) |
 | `_includes/nav.html`, `footer.html` | Header: Industries, Courses, Why ABS, **Contact Us** (`/contact/`; was "Support" linking to the home page section until November 6, 2026), Course Catalog, Log In. Menu button below 1024px; Log In moves into the menu below 360px. Course links get `aria-current` in `/courses/`, Contact Us on `/contact/` ("page") and the Thank You page ("location"). And footer |
 | `_includes/consent-banner.html`, `assets/js/consent.js` | Cookie banner and the Cookie Settings button |
 | `cookie-policy.html` | Cookie Policy page at `/cookie-policy/` |
@@ -249,6 +249,7 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 | [#23](https://github.com/mmiller-eagle-org/abs-training/pull/23) | Nov 19 | Setting The Standard For Training: artwork on the left as the card's edge, white card body continuing to the right (stacked on tablets and phones) |
 | [#24](https://github.com/mmiller-eagle-org/abs-training/pull/24) | **open** | Color accents (option A): colorful-pattern heading bars and strips, ABS yellow Featured card tops; frosted-glass home hero panel |
 | #25 | **open** | Setting The Standard on phones and tablets: one white card with the artwork at its top (no empty space beside the slanted frame) |
+| #28 | **open** | Contact Us page: removed the "Prefer Email?" card from the sidebar |
 
 ## Outstanding items
 
