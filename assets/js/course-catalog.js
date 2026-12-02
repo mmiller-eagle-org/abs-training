@@ -45,10 +45,11 @@
         return text.length >= 40 && !/(\.\.\.|\u2026)$/.test(text) ? text : '';
     }
 
-    // Every feed record is listed, matching the portal catalog, except zzz_UAT… test data
+    // Every feed record is listed, matching the portal catalog, except test data: titles starting zzz (zzz_UAT…)
+    // or ending in the word TEST (the same rule as is_test in scripts/sync_catalog.py)
     function isListed(item) {
-        var title = item.courseTitle || '';
-        return item.courseId && title && !/^zzz/i.test(title);
+        var title = (item.courseTitle || '').trim();
+        return item.courseId && title && !/^zzz/i.test(title) && !/\bTEST$/i.test(title);
     }
 
     function viewUrl(id) {
