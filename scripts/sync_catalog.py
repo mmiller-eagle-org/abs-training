@@ -631,7 +631,7 @@ def main():
     portal.start()
     results, total = portal.search_results()
     print('Portal lists %d courses (reported total %d)' % (len(results), total))
-    results = [r for r in results if not re.match(r'^zzz', r.get('name') or '', re.I)]
+    results = [r for r in results if not is_test(r.get('name'))]
 
     floor = max(MIN_COURSES, int(len(previous) * MIN_SHARE_OF_PREVIOUS))
     if len(results) < floor:
@@ -672,6 +672,12 @@ def main():
     sync_images(portal, courses, previous)
     write_all(courses)
     return 0
+
+
+def is_test(title):
+    """Portal test records: titles starting zzz (zzz_UAT...) or ending in the word TEST."""
+    title = (title or '').strip()
+    return bool(re.match(r'zzz', title, re.I) or re.search(r'\bTEST$', title, re.I))
 
 
 def write_all(courses):
