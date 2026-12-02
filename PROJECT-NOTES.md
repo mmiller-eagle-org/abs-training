@@ -60,6 +60,7 @@ Notes:
 | `assets/abs-training-logo-white.png` (+ `-480`, `-720` PNG and WebP) | ABS & Affiliated Companies **Training** wordmark (white on transparent, 1950 x 376), in the header and footer since December 2026. 36px tall on phones, 40px on tablets, 48px on desktop and in the footer. Below 640px Log In moves into the phone menu so the wide wordmark fits. The footer logo links to the training home page |
 | `_includes/consent-banner.html`, `assets/js/consent.js` | Cookie banner and the Cookie Settings button |
 | `cookie-policy.html` | Cookie Policy page at `/cookie-policy/` |
+| `privacy.html`, `_includes/privacy-policy-content.html` | Privacy Policy page at `/privacy/` (footer and Cookie Policy link here). The text is in the include, so a new version can replace it without touching the page; update `last_updated` and `last_updated_iso` in `privacy.html` at the same time |
 | `contact.html`, `assets/js/contact-form.js` | **Contact Us** page at `/contact/` with the Dynamics 365 form (see Contact Us form below) |
 | `contact-thank-you.html`, `assets/js/thank-you.js` | **Thank You** page at `/contact/thank-you/`, shown after a successful submission. `noindex`, not in the sitemap. |
 | `assets/js/course-offerings.js` | Loads class dates from the Seertech feed and formats them |
@@ -249,7 +250,8 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 | [#22](https://github.com/mmiller-eagle-org/abs-training/pull/22) | Nov 19 | ABS training graphics: header banner on the home hero, new Marine, Offshore and Government artwork on white tiles, Setting The Standard artwork, blue tile pattern on page headers, grey pattern behind Training by Industry and How Can We Help, colorful pattern behind the newsletter band; no images load from eagle.org or Unsplash any more |
 | [#23](https://github.com/mmiller-eagle-org/abs-training/pull/23) | Nov 19 | Setting The Standard For Training: artwork on the left as the card's edge, white card body continuing to the right (stacked on tablets and phones) |
 | [#24](https://github.com/mmiller-eagle-org/abs-training/pull/24) | **open** | Color accents (option A): colorful-pattern heading bars and strips, ABS yellow Featured card tops; frosted-glass home hero panel |
-| #25 | **open** | Setting The Standard on phones and tablets: one white card with the artwork at its top (no empty space beside the slanted frame) |
+| [#25](https://github.com/mmiller-eagle-org/abs-training/pull/25) | Nov 19 | Setting The Standard on phones and tablets: one white card with the artwork at its top (no empty space beside the slanted frame) |
+| #26 | **open** | Privacy Policy page at `/privacy/`: the ABS privacy policy from eagle.org plus the Google Analytics and Google ads opt-out sentence (Wrike "Update Training Privacy Policy"); footer and Cookie Policy link to it |
 | #27 | **open** | Header and footer logo: the ABS & Affiliated Companies Training wordmark; Log In moves into the phone menu below 640px; footer logo links to the training home page |
 
 ## Outstanding items
@@ -265,6 +267,10 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 - [ ] In GTM, add `select_content` to the site-actions trigger (with `content_type` and `content_id`) if you want industry tile clicks in GA4.
 - [ ] Optional: show each result's next class date in the catalog (one offerings-feed request per course, so load only the visible cards).
 
+
+### Privacy Policy
+- [ ] Replace the interim text in `_includes/privacy-policy-content.html` with the final version from Alex when it arrives, and update `last_updated` in `privacy.html`. The interim copy is eagle.org's policy as of December 2, 2026 (last updated February 23, 2022), plus the Google opt-out sentence at the end of its Cookies section. Its "cookie policy page" link points to this site's Cookie Policy.
+- [ ] The Dynamics Contact Us form's own "Privacy Policy" link is set in the Dynamics form editor; point it to https://abs-training.com/privacy/ there if wanted.
 
 ### Contact Us form
 - [ ] After merging, send **one real test** from https://abs-training.com/contact/ and confirm you land on the Thank You page, that `generate_lead` appears (use Tag Manager Preview mode or GA4 DebugView; `?track_debug=1` doesn't survive the Dynamics redirect), and that the lead arrives in Dynamics with Lead Source "Website", Topic "Training Solutions" and the ABSG Page URL. (abs-training.com is already allowed for external form hosting: the submit endpoint answers its CORS preflight.)
