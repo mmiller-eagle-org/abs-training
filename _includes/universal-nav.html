@@ -11,18 +11,18 @@
 {%- assign un_new_tab = '<span class="sr-only"> (opens in a new tab)</span>' -%}
 <nav aria-label="ABS family of sites" data-universal-nav class="{% if include.menu %}sm:hidden border-b border-white/10{% else %}hidden sm:block bg-[#001630] border-b border-white/10{% endif %}">
     <div class="{% if include.menu %}container mx-auto px-6 py-3{% else %}container mx-auto px-6 lg:px-8{% endif %}">
-        <ul class="flex {% if include.menu %}flex-wrap items-center gap-x-4 gap-y-2{% else %}min-h-[36px] items-center justify-end gap-x-4{% endif %}" role="list">
+        <ul class="flex {% if include.menu %}flex-col items-start gap-y-1.5{% else %}min-h-[36px] items-center justify-end gap-x-4{% endif %}" role="list">
             <li><a href="https://www.eagle.org/" target="_blank" rel="noopener noreferrer" data-link-name="abs" class="{{ un_link }}">ABS{{ un_new_tab }}</a></li>
-            <li class="{{ un_sep }}" aria-hidden="true"></li>
-            <!-- ABS Group and its training company, as one unit -->
+            {% unless include.menu %}<li class="{{ un_sep }}" aria-hidden="true"></li>{% endunless %}
+            <!-- ABS Group and its training company, as one unit (in the menu, its text lines up with ABS and ABS Wavesight) -->
             <li>
-                <ul aria-label="ABS Group" role="list" class="flex items-center gap-x-1 rounded-full border border-white/15 bg-white/[0.07] px-3">
+                <ul aria-label="ABS Group" role="list" class="flex items-center gap-x-1 rounded-full border border-white/15 bg-white/[0.07] px-3{% if include.menu %} -ml-3{% endif %}">
                     <li><a href="https://www.abs-group.com/" target="_blank" rel="noopener noreferrer" data-link-name="abs_group" class="{{ un_link }}">ABS Group{{ un_new_tab }}</a></li>
                     <li aria-hidden="true" class="inline-flex"><span class="material-symbols-outlined text-[16px] text-white/75">chevron_right</span></li>
                     <li><a href="{{ '/' | relative_url }}" aria-current="true" class="{{ un_link }} font-bold !border-b-abs-red hover:no-underline">ABS Training</a></li>
                 </ul>
             </li>
-            <li class="{{ un_sep }}" aria-hidden="true"></li>
+            {% unless include.menu %}<li class="{{ un_sep }}" aria-hidden="true"></li>{% endunless %}
             <li><a href="https://www.abswavesight.com/" target="_blank" rel="noopener noreferrer" data-link-name="abs_wavesight" class="{{ un_link }}">ABS Wavesight{{ un_new_tab }}</a></li>
         </ul>
     </div>
