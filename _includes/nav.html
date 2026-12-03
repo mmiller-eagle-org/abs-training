@@ -34,7 +34,11 @@
                           data-search-data="{{ '/assets/data/search.json' | relative_url }}" data-catalog-script="{{ '/assets/js/course-catalog.js' | relative_url }}"
                           class="relative h-full normal-case tracking-normal">
                         <label for="header-search-input" class="sr-only">Search courses</label>
-                        <div class="hs-field flex items-center rounded-full bg-white shadow-search focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-abs-blue-dark" data-search-field>
+                        <!-- The white field is 6% wider than the search area (a bleed on its left that only shows during the spring's
+                             overshoot) and is revealed by clip-path, so growing it never moves anything (no layout shift).
+                             hs-ring draws the focus indicator around the visible part. -->
+                        <div class="hs-field flex items-center bg-white" data-search-field>
+                            <span class="hs-ring" aria-hidden="true"></span>
                             <span class="material-symbols-outlined pointer-events-none ml-3.5 text-[20px] text-gray-600" aria-hidden="true">search</span>
                             <input id="header-search-input" name="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
                                    aria-controls="header-search-list" aria-describedby="header-search-hint" autocomplete="off" autocapitalize="off"

@@ -503,12 +503,14 @@
     var barOpen = false;
     var popularTimer;
     // The gap kept clear between the logo and the field, so the spring's overshoot never reaches the logo
+    // (at most; at 1024px the links start closer to the logo, so the field starts at the first link)
     var LOGO_GAP = 48;
 
-    // The field spans from just after the logo to just before the search button
+    // The field spans from just after the logo (or from the first link, if that is closer) to just before the button
     function place() {
         var r = row.getBoundingClientRect(), l = logo.getBoundingClientRect(), b = toggle.getBoundingClientRect();
-        panel.style.setProperty('--hs-left', Math.round(l.right - r.left + LOGO_GAP) + 'px');
+        var start = Math.min(l.right + LOGO_GAP, links.getBoundingClientRect().left);
+        panel.style.setProperty('--hs-left', Math.floor(start - r.left) + 'px');
         panel.style.setProperty('--hs-right', Math.round(r.right - b.left + 8) + 'px');
     }
 
