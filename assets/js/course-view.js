@@ -64,12 +64,13 @@
             if (window.absAnalytics) window.absAnalytics.track('view_item', {}, [window.absAnalytics.courseItem(window.absCoursePage)]);
         } catch (e) {}
 
-        window.absUpcomingClasses.start(course.id).then(function (result) {
+        var path = course.formats.indexOf('path') !== -1 && course.detailsUrl;
+        window.absUpcomingClasses.start(course.id, path ? { learningPath: course.detailsUrl, label: cat.formats.path.label } : undefined).then(function (result) {
             if (!result) return;
             // The portal page for a real offering holds the full description; the course ID alone does not open it
             var offering = result.upcoming[0] || result.selfPaced || result.interest;
             if (offering && offering.courseDetailsURL) details.href = offering.courseDetailsURL;
-            q('jump-label').textContent = result.selfPaced && !result.upcoming.length ? 'How to Enroll' : 'View Dates';
+            q('jump-label').textContent = (path || result.selfPaced) && !result.upcoming.length ? 'How to Enroll' : 'View Dates';
             q('jump').hidden = false;
         });
     }
