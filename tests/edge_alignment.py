@@ -118,7 +118,10 @@ with sync_playwright() as p:
                 try:
                     pg.goto((SRC if SRC.startswith("http") else B) + path, wait_until="domcontentloaded", timeout=60000)
                     pg.wait_for_function("window.tailwind && document.querySelector('main .container') && getComputedStyle(document.querySelector('main .container')).marginLeft !== ''", timeout=60000)
-                    pg.wait_for_load_state("load", timeout=30000)
+                    try:
+                        pg.wait_for_load_state("load", timeout=30000)
+                    except Exception:
+                        pass  # a slow font or image is fine; layout is measured after the wait below
                     break
                 except Exception:
                     if attempt == 2: raise
