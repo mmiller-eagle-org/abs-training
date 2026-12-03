@@ -46,7 +46,8 @@
     }
 
     // Every feed record is listed, matching the portal catalog, except test data: titles starting zzz (zzz_UAT…)
-    // or ending in the word TEST (the same rule as is_test in scripts/sync_catalog.py)
+    // or ending in the word TEST (the same rule as is_test in scripts/sync_catalog.py). A test course listed in
+    // _data/shown_test_courses.yml gets a course page from the sync, and course pages are always listed.
     function isListedTitle(title) {
         title = String(title || '').trim();
         return !!title && !/^zzz/i.test(title) && !/\bTEST$/i.test(title);
@@ -69,7 +70,7 @@
         if (node) {
             try { list = JSON.parse(node.textContent); } catch (e) { list = []; }
         }
-        return list.filter(function (c) { return c && c.id && isListedTitle(c.title); }).map(function (c) {
+        return list.filter(function (c) { return c && c.id && c.title; }).map(function (c) {
             return {
                 id: String(c.id), title: c.title, description: c.description || '', tag: c.tag || '',
                 duration: c.duration || '', formats: siteFormats(c.format || ''), formatText: c.format || '',
@@ -134,9 +135,9 @@
         var byId = {};
         courses.forEach(function (c) { byId[c.id] = c; });
         feedItems.forEach(function (item) {
-            if (!isListed(item)) return;
             var id = String(item.courseId);
             var known = byId[id];
+            if (!known && !isListed(item)) return;
             if (known) {
                 known.inFeed = true;
                 known.detailsUrl = item.courseDetailsURL || '';

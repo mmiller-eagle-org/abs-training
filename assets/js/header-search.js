@@ -110,7 +110,7 @@
     }
 
     function setCourses(list) {
-        courses = list.filter(function (c) { return window.absCatalog.isListedTitle(c.title); }).map(prepare);
+        courses = list.filter(function (c) { return c.onSite || window.absCatalog.isListedTitle(c.title); }).map(prepare);
         boxes.forEach(function (box) { box.refresh(); });
     }
 
