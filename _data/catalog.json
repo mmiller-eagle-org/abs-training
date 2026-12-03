@@ -211,11 +211,13 @@
    "offering_id": "",
    "title": "Cybersecurity for Auditors Web-Based + Workshop Program",
    "code": "",
-   "format": "Virtual Class",
-   "duration": "35 minutes",
+   "format": "Learning Path",
+   "duration": "",
    "tag": "Maritime",
-   "summary": "",
-   "description": [],
+   "summary": "This bundled program provides Auditors the foundational and practical knowledge needed to feel prepared when conducting Cybersecurity Audits.",
+   "description": [
+    "This bundled program provides Auditors the foundational and practical knowledge needed to feel prepared when conducting Cybersecurity Audits. First, auditors will complete the full self-paced web-based training program, to be followed by a 1-day instructor-led workshop."
+   ],
    "objectives": [],
    "audience": "",
    "prerequisites": [],
@@ -225,7 +227,7 @@
    "market_sectors": [],
    "price": "USD 1100.00",
    "image": "",
-   "portal_url": "",
+   "portal_url": "https://portal.abs-training.com/lmt/clmsLearningPathDetails.prMain?site=abs&in_region=gl&in_learningPathId=230353818&in_language_identifier=en",
    "image_file": ""
   },
   {
@@ -233,11 +235,13 @@
    "offering_id": "",
    "title": "Cybersecurity for Auditors Web-Based Program",
    "code": "",
-   "format": "Virtual Class",
-   "duration": "35 minutes",
+   "format": "Learning Path",
+   "duration": "",
    "tag": "Maritime",
-   "summary": "",
-   "description": [],
+   "summary": "This nine-course learning series introduces maritime cybersecurity and its role in the Safety Management System (SMS), with a focus on auditing and compliance verification.",
+   "description": [
+    "This nine-course learning series introduces maritime cybersecurity and its role in the Safety Management System (SMS), with a focus on auditing and compliance verification. Participants explore information technology (IT), operational technology (OT), onboard networks, and critical control systems; learn how to assess cyber threats, vulnerabilities, and potential consequences; and recognize appropriate cybersecurity control measures. Applied activities help participants develop questions to verify that documented cybersecurity measures are implemented and gather objective evidence related to applicable ISM Code elements."
+   ],
    "objectives": [],
    "audience": "",
    "prerequisites": [],
@@ -247,7 +251,7 @@
    "market_sectors": [],
    "price": "USD 150.00",
    "image": "",
-   "portal_url": "",
+   "portal_url": "https://portal.abs-training.com/lmt/clmsLearningPathDetails.prMain?site=abs&in_region=gl&in_learningPathId=230011083&in_language_identifier=en",
    "image_file": ""
   },
   {
@@ -1767,5 +1771,5 @@
    "image_file": "/assets/images/courses/226074863.jpg"
   }
  ],
- "updated": "2026-12-03T20:38:19Z"
+ "updated": "2026-12-03T21:12:47Z"
 }

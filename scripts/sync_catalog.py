@@ -54,6 +54,9 @@ SEARCH_URL = (PORTAL + '/learn-generic/v1/widgets/LMT_BROWSE_SEARCH_PARAMETER_JS
               '&in_mimeHeader=application/json&in_param5=&in_widget_start={start}')
 OFFERING_URL = (PORTAL + '/lmt/!clmsCatalogDetails.prMain?site=abs&in_region=gl&in_language_identifier=en-us'
                 '&in_offeringId={oid}')
+# A learning path's public page on the portal (the link CatalogOut gives as courseDetailsURL)
+LEARNING_PATH_URL = (PORTAL + '/lmt/clmsLearningPathDetails.prMain?site=abs&in_region=gl&in_learningPathId={cid}'
+                     '&in_language_identifier=en')
 OFFERINGS_FEED = (PORTAL + '/ws/report/out/abs/CatalogObjectOfferingsOut?offset=1&limit=50&date_from=%25'
                   '&available_only=Y&content_object_id={cid}&p_region=gl&location=%25&offering_language=%25')
 USER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
@@ -335,21 +338,49 @@ def pick_tag(title, skills, categories):
     return DEFAULT_TAG
 
 
+def format_labels():
+    """Format id -> label from _data/formats.yml (a simple list of "- id:" blocks with "label:" lines)."""
+    labels = {'virtual': 'Virtual Class', 'classroom': 'Classroom', 'path': 'Learning Path', 'elearning': 'eLearning'}
+    path = os.path.join(ROOT, '_data', 'formats.yml')
+    if os.path.exists(path):
+        current = None
+        for line in open(path, encoding='utf-8'):
+            m = re.match(r'^\s*-\s*id:\s*["\']?([\w-]+)', line)
+            if m:
+                current = m.group(1)
+                continue
+            m = re.match(r'^\s*label:\s*["\']?(.*?)["\']?\s*$', line)
+            if m and current:
+                labels[current] = m.group(1)
+    return labels
+
+
+FORMAT_LABELS = format_labels()
+
+
+def is_learning_path(pictogram, label):
+    """Seertech marks learning paths with the learning-path pictogram ("Learning Path"); the older channel bundles too."""
+    return pictogram in ('learning-path', 'channel') or bool(re.search(r'learning\s*path|channel', label, re.I))
+
+
 def format_of(pictogram, label, offering_types):
-    if pictogram == 'channel' or re.search(r'channel', label, re.I):
-        return 'Online Bundle'
-    if pictogram in ('self-paced', 'assessment') or re.search(r'^online', label, re.I):
-        return 'Self-Paced Online'
+    """The course's format label (_data/formats.yml): Virtual Class, Classroom, Classroom and Virtual Class (offered
+    both ways), Learning Path, or eLearning (self-paced; none on the portal since December 2026)."""
+    L = FORMAT_LABELS
+    if is_learning_path(pictogram, label):
+        return L['path']
+    if pictogram in ('self-paced', 'assessment') or re.search(r'^online|e-?learning|self-paced', label, re.I):
+        return L['elearning']
     kinds = set(offering_types)
     if pictogram == 'classroom' or re.search(r'classroom', label, re.I):
         kinds.add('C')
     if pictogram == 'virtual' and not kinds:
         kinds.add('W')
     if 'C' in kinds and 'W' in kinds:
-        return 'Classroom and Virtual Class'
+        return '%s and %s' % (L['classroom'], L['virtual'])
     if 'C' in kinds:
-        return 'Classroom'
-    return 'Virtual Class'
+        return L['classroom']
+    return L['virtual']
 
 
 def slugify(title):
@@ -370,6 +401,14 @@ def fetch_course(portal, result):
     if 'Error Message' in page[:3000] or 'No records found' in page:
         page = ''
     found = sections(page)
+    learning_path = is_learning_path(result.get('pictogram') or '', first(r'class="label--type">(.*?)</span>', ' '.join(
+        x.get('html') or '' for x in result.get('metadata1') or [])))
+    # A learning path's page (clmsLearningPathDetails) keeps its description in its own block, followed by its courses
+    if learning_path and 'Description' not in found:
+        m = re.search(r'learning-path--outline__description.*?<h3[^>]*>.*?Description.*?</h3>\s*<div class="content[^"]*">(.*?)</div>',
+                      page, re.S)
+        if m:
+            found['Description'] = m.group(1)
 
     # Online courses and bundles keep their description on the offering's page
     offering_page = ''
@@ -403,6 +442,8 @@ def fetch_course(portal, result):
     meta3 = ' '.join(x.get('html') or '' for x in result.get('metadata3') or [])
     label = first(r'class="label--type">(.*?)</span>', meta1)
     duration_raw = first(r'class="duration">(.*?)</span>', meta3) or first(r'class="duration">(.*?)</span>', source)
+    if learning_path and not first(r'class="duration">(.*?)</span>', meta3):
+        duration_raw = ''  # the page's durations belong to the courses in the path, not the path
 
     description, _ = fragment_text(found.pop('Description', ''))
     if not description:
@@ -439,7 +480,8 @@ def fetch_course(portal, result):
         'market_sectors': market_sectors,
         'price': first(r'class="cost">(.*?)</span>', meta1),
         'image': urllib.parse.urljoin(PORTAL, html.unescape(image)) if image else '',
-        'portal_url': OFFERING_URL.format(oid=oid) if result.get('pictogram') in ('self-paced', 'assessment', 'channel') else '',
+        'portal_url': LEARNING_PATH_URL.format(cid=cid) if learning_path
+        else OFFERING_URL.format(oid=oid) if result.get('pictogram') in ('self-paced', 'assessment') else '',
     }
 
 

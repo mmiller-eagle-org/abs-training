@@ -3,8 +3,12 @@
 # replaces it. Change the course on the portal; tags come from TAG_RULES in the script.
 generated: true
 title: "Cybersecurity for Auditors Web-Based Program"
+description: "This nine-course learning series introduces maritime cybersecurity and its role in the Safety Management System (SMS), with a focus on auditing and compliance verification."
 course_id: "230011083"
 tag: "Maritime"
-duration: "35 minutes"
-format: "Virtual Class"
+format: "Learning Path"
+portal_url: "https://portal.abs-training.com/lmt/clmsLearningPathDetails.prMain?site=abs&in_region=gl&in_learningPathId=230011083&in_language_identifier=en"
 ---
+{% raw %}
+<p>This nine-course learning series introduces maritime cybersecurity and its role in the Safety Management System (SMS), with a focus on auditing and compliance verification. Participants explore information technology (IT), operational technology (OT), onboard networks, and critical control systems; learn how to assess cyber threats, vulnerabilities, and potential consequences; and recognize appropriate cybersecurity control measures. Applied activities help participants develop questions to verify that documented cybersecurity measures are implemented and gather objective evidence related to applicable ISM Code elements.</p>
+{% endraw %}

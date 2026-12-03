@@ -11,7 +11,7 @@
 //                            (assets/js/header-search.js, only when a search is sent, never per keystroke; the catalog then
 //                            skips its own event for the same term)
 //   select_content           home page Training by Industry tile clicked   content_type "industry", content_id (marine, ...)
-//   register_click           Register on a scheduled class, or Enroll Now on a self-paced course
+//   register_click           Register on a scheduled class, Enroll Now on an eLearning course, or View the Learning Path
 //                            course_id, course_name, offering_id, class_date, class_format
 //   register_interest_click  Register interest (no classes)   course_id, course_name, offering_id
 //   contact_click            any mailto: link                 link_url

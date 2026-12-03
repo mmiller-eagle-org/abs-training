@@ -1,5 +1,6 @@
 // Upcoming Classes panel (_includes/upcoming-classes.html) on course pages and the course view page.
-// Needs assets/js/course-offerings.js. Call absUpcomingClasses.start(courseId); it resolves to the feed
+// Needs assets/js/course-offerings.js. Call absUpcomingClasses.start(courseId[, { learningPath: portal URL }]): a
+// learning path has no classes of its own, so the panel links to it on the portal instead. It resolves to the feed
 // result ({ upcoming, interest, selfPaced }) once the panel is drawn, or null if the dates could not be loaded.
 // Set window.absCoursePage first so Register clicks are tracked with the course.
 (function () {
@@ -182,16 +183,30 @@
             return;
         }
         var link;
+        var formats = (window.absCatalog && window.absCatalog.formats) || {};
+        var eLabel = (formats.elearning && formats.elearning.label) || 'eLearning';
+        if (options.learningPath) {
+            // A learning path is a series of courses taken together; it is enrolled in as a whole on the portal
+            var pathLabel = options.label || 'Learning Path';
+            setHeading('Learning', 'Path', 'route');
+            link = linkButton(options.learningPath, 'View the ' + pathLabel, true);
+            link.dataset.track = 'register';
+            link.dataset.classFormat = pathLabel;
+            box.appendChild(notice('route', pathLabel,
+                'This ' + pathLabel.toLowerCase() + ' is a series of courses. See what it includes and enroll on the ABS Training portal.', link));
+            announce(pathLabel + '. Enroll on the ABS Training portal.');
+            return;
+        }
         if (result.selfPaced) {
-            // Self-paced online courses and bundles have no class dates; one offering is open all the time
+            // Self-paced (eLearning) courses have no class dates; one offering is open all the time
             setHeading('Start', 'Anytime', 'play_circle');
             link = linkButton(result.selfPaced.courseDetailsURL, 'Enroll Now', true);
             link.dataset.track = 'register';
             link.dataset.offeringId = result.selfPaced.offeringId;
-            link.dataset.classFormat = 'Self-paced online';
-            box.appendChild(notice('play_circle', 'Self-Paced Online Course',
+            link.dataset.classFormat = eLabel;
+            box.appendChild(notice('play_circle', eLabel + ' Course',
                 'Take this course online at your own pace. Enroll and pay on the ABS Training portal.', link));
-            announce('Self-paced online course. Enroll anytime.');
+            announce(eLabel + ' course. Enroll anytime.');
             return;
         }
         if (result.interest) {
@@ -208,7 +223,10 @@
         announce('No upcoming classes are scheduled.');
     }
 
-    function start(courseId) {
+    var options = {};
+
+    function start(courseId, opts) {
+        options = opts && opts.learningPath ? opts : {};
         loadStarted = Date.now();
         box.setAttribute('data-course-id', courseId);
         showLoading();

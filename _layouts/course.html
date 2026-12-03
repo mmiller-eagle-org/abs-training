@@ -12,8 +12,14 @@ layout: default
   and the default photo only for structured data. {%- endcomment -%}
 {%- assign course_image = page.image | default: "/assets/images/course-default.jpg" -%}
 {%- assign course_image_small = course_image | replace: ".jpg", "-400.jpg" -%}
+{%- comment -%} Format labels come from _data/formats.yml (the sync writes them into page.format) {%- endcomment -%}
+{%- assign fmt_path = site.data.formats.formats | where: "id", "path" | first -%}
+{%- assign fmt_elearning = site.data.formats.formats | where: "id", "elearning" | first -%}
+{%- assign fmt_classroom = site.data.formats.formats | where: "id", "classroom" | first -%}
 {%- assign self_paced = false -%}
-{%- if page.format contains "Online" -%}{%- assign self_paced = true -%}{%- endif -%}
+{%- assign learning_path = false -%}
+{%- if page.format == fmt_path.label -%}{%- assign learning_path = true -%}
+{%- elsif page.format == fmt_elearning.label or page.format contains "Online" -%}{%- assign self_paced = true -%}{%- endif -%}
 <!-- COURSE HEADER: the course's own photo behind a navy gradient, or the blue tile pattern when it has no photo.
      White text needs at least 80% navy behind it (the breadcrumb is white at 80% opacity): on desktop the text
      column stays inside the solid-to-90% part on the left, and on phones the whole photo sits under 80%+ navy. -->
@@ -44,11 +50,11 @@ layout: default
             {% if page.description %}<p class="font-serif text-white leading-relaxed max-w-2xl mb-6">{{ page.description | escape }}</p>{% endif %}
             <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-white mb-8">
                 {% if page.duration %}<li class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span> {{ page.duration | escape }}</li>{% endif %}
-                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">{% if self_paced %}play_circle{% elsif page.format contains "Classroom" %}groups{% else %}laptop_windows{% endif %}</span> {{ page.format | escape }}</li>
+                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">{% if learning_path %}{{ fmt_path.icon }}{% elsif self_paced %}{{ fmt_elearning.icon }}{% elsif page.format contains fmt_classroom.label %}groups{% else %}laptop_windows{% endif %}</span> {{ page.format | escape }}</li>
                 {% if course_code %}<li class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">tag</span> <span><span class="sr-only">Course code </span>{{ course_code | escape }}</span></li>{% endif %}
             </ul>
             <a href="#dates" class="btn btn-lg btn-primary focus-visible:ring-white focus-visible:ring-offset-abs-blue">
-                {% if self_paced %}How to Enroll{% else %}View Dates{% endif %} <span class="material-symbols-outlined text-[20px] btn-arrow" aria-hidden="true">arrow_downward</span>
+                {% if self_paced or learning_path %}How to Enroll{% else %}View Dates{% endif %} <span class="material-symbols-outlined text-[20px] btn-arrow" aria-hidden="true">arrow_downward</span>
             </a>
           </div>
         </div>
@@ -150,6 +156,6 @@ layout: default
     try {
         if (window.absAnalytics) window.absAnalytics.track('view_item', {}, [window.absAnalytics.courseItem(window.absCoursePage)]);
     } catch (e) {}
-    window.absUpcomingClasses.start(window.absCoursePage.id);
+    window.absUpcomingClasses.start(window.absCoursePage.id{% if learning_path %}, { learningPath: {{ page.portal_url | default: "" | jsonify }}, label: {{ fmt_path.label | jsonify }} }{% endif %});
 })();
 </script>

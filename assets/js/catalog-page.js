@@ -60,7 +60,7 @@
         var params = new URLSearchParams(window.location.search);
         query = (params.get('q') || '').slice(0, MAX_QUERY).trim();
         var f = params.get('format') || '';
-        format = cat.formats[f] ? f : '';
+        format = cat.formatId(f);
         var i = params.get('industry') || '';
         industry = industries[i] ? i : '';
         input.value = query;
@@ -225,6 +225,11 @@
             option.querySelector('[data-industry-count]').textContent = '(' + industryCounts[option.getAttribute('data-industry-option')] + ')';
         });
 
+        // Formats marked "when-used" in _data/formats.yml are offered only while some course has them
+        Array.prototype.forEach.call(filter.querySelectorAll('[data-format-show="when-used"]'), function (option) {
+            var id = option.getAttribute('data-format-option');
+            option.hidden = !courses.some(function (c) { return c.formats.indexOf(id) !== -1; }) && format !== id;
+        });
         var shown = forFormats.filter(inFormat);
         var searching = !shown.length && isSearching();
         results.textContent = '';
