@@ -171,6 +171,23 @@
             100% { transform: scaleX(1); }
         }
         .hs-bar.is-growing [data-search-popup] { visibility: hidden; }
+        /* The search button becomes the red Search button: the red pill (label, then the magnifier exactly where the button's
+           icon was) is revealed from the right with the field, turning from clear to red, and the label fades in. While
+           open, the original button is hidden (the red one is in its place). */
+        .hs-go {
+            clip-path: inset(0 0 0 calc(100% - 2.75rem) round 9999px);
+            background-color: rgba(218, 31, 51, 0);
+            transition: clip-path 0.22s cubic-bezier(0.4, 0, 0.6, 1), background-color 0.16s ease;
+        }
+        .search-open .hs-go {
+            clip-path: inset(0 round 9999px);
+            background-color: #DA1F33;
+            transition: clip-path 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, background-color 0.14s ease;
+        }
+        .search-open .hs-go:hover { background-color: #B51227; }
+        .hs-go-label { opacity: 0; transition: opacity 0.12s ease; }
+        .search-open .hs-go-label { opacity: 1; transition: opacity 0.2s ease 0.14s; }
+        .search-open [data-search-toggle] { visibility: hidden; }
         [data-nav-links] { transition: opacity 0.2s ease 0.12s; }
         .search-open [data-nav-links] { opacity: 0; transition: opacity 0.16s ease; }
         @keyframes hs-pop {

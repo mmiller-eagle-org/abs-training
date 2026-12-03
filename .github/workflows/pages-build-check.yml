@@ -52,16 +52,16 @@ jobs:
           echo "Course pages in sitemap: $inmap"
           test "$inmap" -eq "$count"
 
-      # Desktop pages keep one left and one right edge (the logo's visible artwork and the Log In button's outline)
-      - name: Desktop edge alignment
-        run: |
-          pip install --quiet playwright
-          python -m playwright install --with-deps chromium > /dev/null
-          python tests/edge_alignment.py _site
-
       - name: Upload built site for preview
         uses: actions/upload-artifact@v4
         with:
           name: site-preview
           path: _site
           retention-days: 7
+
+      # Desktop pages keep one left and one right edge (the logo's visible artwork and the Log In button's outline)
+      - name: Desktop edge alignment
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          python tests/edge_alignment.py _site

@@ -409,7 +409,18 @@
         input.addEventListener('pointerdown', function () {
             if (!isOpen() && !input.value.trim()) load(form).then(function () { if (document.activeElement === input) render(true); });
         });
+        var clearButton = form.querySelector('[data-search-clear]');
+        function syncClear() { if (clearButton) clearButton.hidden = !input.value; }
+        if (clearButton) {
+            clearButton.addEventListener('click', function () {
+                input.value = '';
+                syncClear();
+                close();
+                input.focus();
+            });
+        }
         input.addEventListener('input', function () {
+            syncClear();
             clearTimeout(renderTimer);
             renderTimer = setTimeout(function () { render(); }, DEBOUNCE_MS);
         });
@@ -449,6 +460,7 @@
                     e.preventDefault();
                     e.stopPropagation();
                     input.value = '';
+                    syncClear();
                 } else if (panel) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -507,12 +519,13 @@
     // (at most; at 1024px the links start closer to the logo, so the field starts at the first link)
     var LOGO_GAP = 48;
 
-    // The field spans from just after the logo (or from the first link, if that is closer) to just before the button
+    // The field spans from just after the logo (or from the first link, if that is closer) to the search button's right
+    // edge, so its red Search button sits exactly where the search button was
     function place() {
         var r = row.getBoundingClientRect(), l = logo.getBoundingClientRect(), b = toggle.getBoundingClientRect();
         var start = Math.min(l.right + LOGO_GAP, links.getBoundingClientRect().left);
         panel.style.setProperty('--hs-left', Math.floor(start - r.left) + 'px');
-        panel.style.setProperty('--hs-right', Math.round(r.right - b.left + 8) + 'px');
+        panel.style.setProperty('--hs-right', Math.round(r.right - b.right) + 'px');
     }
 
     function behind() {
@@ -545,6 +558,7 @@
         if (open) {
             place();
             root.classList.add('search-open');
+            toggle.setAttribute('inert', '');
             // scrollbar-gutter: stable (head.html) keeps the page from shifting when the scrollbar goes
             root.style.overflow = 'hidden';
             setInert(true);
@@ -565,6 +579,7 @@
             panelBox.close();
             panel.classList.remove('is-growing');
             root.classList.remove('search-open');
+            toggle.removeAttribute('inert');
             root.style.overflow = '';
             setInert(false);
             if (returnFocus) toggle.focus({ preventScroll: true });
@@ -578,6 +593,8 @@
             toggle.addEventListener(type, function () { load(panel.querySelector('[data-header-search]')); }, { once: true });
         });
         if (scrim) scrim.addEventListener('click', function () { setPanel(false, true); });
+        var closeButton = panel.querySelector('[data-search-close]');
+        if (closeButton) closeButton.addEventListener('click', function () { setPanel(false, true); });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && barOpen) {
                 e.preventDefault();

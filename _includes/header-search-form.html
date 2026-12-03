@@ -6,15 +6,21 @@
       data-search-data="{{ '/assets/data/search.json' | relative_url }}" data-catalog-script="{{ '/assets/js/course-catalog.js' | relative_url }}"
       class="normal-case tracking-normal">
     <label for="{{ include.id }}-input" class="mb-2 block text-sm font-bold text-white">Search courses</label>
-    <!-- Full-width white field with the Search button inside its right end (48px tall; 16px text so phones don't zoom) -->
+    <!-- Full-width white field (48px tall; 16px text so phones don't zoom) with Clear (once there is text) and the red Search
+         button attached at its right end as one shape. Below 360px the button shows only the magnifier (its name is still Search). -->
     <div class="relative flex h-12 items-center rounded-full bg-white focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-abs-blue-dark">
-        <span class="material-symbols-outlined pointer-events-none ml-3.5 text-[22px] text-gray-600" aria-hidden="true">search</span>
         <input id="{{ include.id }}-input" name="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
                aria-controls="{{ include.id }}-list" aria-describedby="{{ include.id }}-hint" autocomplete="off" autocapitalize="off"
                spellcheck="false" enterkeyhint="search" maxlength="100" placeholder="Search courses" data-search-input
-               class="h-full min-w-0 flex-1 bg-transparent pl-2.5 pr-2 text-base text-abs-blue-dark placeholder:text-gray-600 focus:outline-none">
+               class="h-full min-w-0 flex-1 bg-transparent pl-5 pr-2 text-base text-abs-blue-dark placeholder:text-gray-600 focus:outline-none">
         <p id="{{ include.id }}-hint" class="sr-only">Suggestions appear as you type. Use the up and down arrow keys to review them and Enter to open one.</p>
-        <button type="submit" class="btn btn-primary mr-1 shrink-0 !min-h-[40px] h-10 !px-4">Search</button>
+        <button type="button" aria-label="Clear search" data-search-clear hidden class="mr-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-abs-blue">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+        </button>
+        <button type="submit" class="btn btn-primary h-full shrink-0 !min-h-0 gap-1 !pl-4 !pr-0 !rounded-full max-[359px]:!pl-0 focus-visible:!ring-2 focus-visible:!ring-inset focus-visible:!ring-white focus-visible:!ring-offset-0">
+            <span class="max-[359px]:sr-only">Search</span>
+            <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center" aria-hidden="true"><span class="material-symbols-outlined text-[24px]">search</span></span>
+        </button>
     </div>
     <!-- Suggestions span the full menu width and flow in the menu (the page scrolls; no scroll area of their own) -->
     <div class="mt-3 overflow-hidden rounded-xl border border-gray-200 bg-white text-left shadow-card-hover" data-search-popup hidden>
