@@ -25,16 +25,17 @@ layout: default
     <!-- WHY ABS TRAINING: Media Feature -->
     <section class="py-16 lg:py-24 bg-white" aria-labelledby="why-title">
         <div class="container mx-auto px-6 lg:px-8">
-            <!-- One card. On wide screens the artwork is the left side and its own slanted frame is the card's left edge:
+            <!-- One card. From 1024px wide the artwork is the left side and its own slanted frame is the card's left edge:
                  the white body slides in behind the artwork from the corner where the slant meets the bottom (22.2% of the
-                 artwork's width), so the card's bottom edge and shadow start there. On phones and tablets (stacked) the whole
+                 artwork's width), so the card's bottom edge and shadow start there. The artwork has white space left of its
+                 frame (6.2% of its width, 3.1% of the card), so it is pulled left by 3.1% and the frame starts on the content edge. On phones and tablets (stacked) the whole
                  block is one white card with the artwork at its top, so the white space beside the slanted frame is part of
                  the card instead of empty page. -->
-            <div class="mx-auto max-w-3xl overflow-hidden rounded-xl bg-white shadow-card-hover xl:max-w-none xl:flex xl:items-stretch xl:overflow-visible xl:rounded-none xl:bg-transparent xl:shadow-none">
-                <div class="relative z-10 xl:w-1/2 xl:shrink-0">
-                    {% include training-picture.html name="setting-standard" widths="800,1400" width="2000" height="1334" sizes="(min-width: 1280px) 608px, (min-width: 768px) 768px, 100vw" class="block w-full h-auto" %}
+            <div class="mx-auto max-w-3xl overflow-hidden rounded-xl bg-white shadow-card-hover lg:max-w-none lg:flex lg:items-stretch lg:overflow-visible lg:rounded-none lg:bg-transparent lg:shadow-none">
+                <div class="relative z-10 lg:-left-[3.1%] lg:w-1/2 lg:shrink-0">
+                    {% include training-picture.html name="setting-standard" widths="800,1400" width="2000" height="1334" sizes="(min-width: 1536px) 736px, (min-width: 1024px) 50vw, (min-width: 768px) 768px, 100vw" class="block w-full h-auto" %}
                 </div>
-                <div class="flex flex-col justify-center bg-white px-7 pb-9 pt-5 sm:px-12 sm:pb-10 sm:pt-6 xl:-ml-[38.9%] xl:flex-1 xl:rounded-r-xl xl:py-10 xl:pl-[calc(38.9%_+_3rem)] xl:pr-12 xl:shadow-[0_16px_26px_-16px_rgba(0,42,78,0.35)]">
+                <div class="flex flex-col justify-center bg-white px-7 pb-9 pt-5 sm:px-12 sm:pb-10 sm:pt-6 lg:-ml-[42%] lg:flex-1 lg:rounded-r-xl lg:py-10 lg:pl-[calc(42%_+_3rem)] lg:pr-12 lg:shadow-[0_16px_26px_-16px_rgba(0,42,78,0.35)]">
                     <span class="block w-10 h-1 accent-bar mb-5"></span>
                     <h2 id="why-title" class="text-2xl lg:text-3xl text-abs-blue uppercase tracking-tight mb-4"><span class="font-light">Setting The Standard</span> <span class="font-extrabold">For Training</span></h2>
                     <p class="font-serif text-gray-600 leading-relaxed mb-8">
@@ -66,16 +67,18 @@ layout: default
             <!-- Tiles, their artwork and which courses each one shows are set in _data/industries.yml -->
             <ul class="grid grid-cols-1 md:grid-cols-3 gap-6" role="list">
                 {% for industry in site.data.industries.industries %}
-                <li class="flex">
+                <li class="flex justify-center lg:first:justify-start lg:last:justify-end">
                     <a href="{{ '/courses/' | relative_url }}?industry={{ industry.id }}#results-title" data-industry="{{ industry.id }}"
-                       class="group flex w-full flex-col rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-abs-blue focus-visible:ring-offset-4 focus-visible:ring-offset-transparent">
+                       class="group flex w-[74.3%] flex-col rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-abs-blue focus-visible:ring-offset-4 focus-visible:ring-offset-transparent">
                         <!-- One card: the artwork is the top (its white background is transparent, so only its own shapes
                              show), and a white card body continues from it. The body slides up behind the lower part of the
-                             artwork (card_top in _data/industries.yml, % of the artwork's height) and spans the artwork's own
-                             width, so it fills the cut corners with no seam. Artwork is 1458 x 972, so its height is 66.67% of the width. -->
-                        {%- assign card_lift = 100 | minus: industry.card_top | times: 0.6667 -%}
-                        {% include training-picture.html name=industry.image fallback="png" widths="600,960" width="1458" height="972" sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw" class="relative z-10 block w-full h-auto" %}
-                        <div class="mx-[12.9%] mb-2 flex-1 rounded-b-xl bg-white px-4 pb-7 text-center shadow-[0_14px_22px_-14px_rgba(0,42,78,0.35)] transition-shadow duration-300 group-hover:shadow-[0_18px_28px_-14px_rgba(0,42,78,0.45)]"
+                             artwork (card_top in _data/industries.yml, % of the artwork's height) and spans the artwork's visible
+                             width, so it fills the cut corners with no seam. The artwork (1458 x 972) has transparent sides of 12.85%
+                             each, so it is drawn at 134.6% of the card's width and pulled left 17.3%; its height is then 89.73% of the
+                             card's width (66.67% x 1.346). -->
+                        {%- assign card_lift = 100 | minus: industry.card_top | times: 0.8973 -%}
+                        {% include training-picture.html name=industry.image fallback="png" widths="600,960" width="1458" height="972" sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw" class="relative z-10 block h-auto max-w-none w-[134.6%] -ml-[17.3%]" %}
+                        <div class="mb-2 flex-1 rounded-b-xl bg-white px-4 pb-7 text-center shadow-[0_14px_22px_-14px_rgba(0,42,78,0.35)] transition-shadow duration-300 group-hover:shadow-[0_18px_28px_-14px_rgba(0,42,78,0.45)]"
                              style="margin-top: -{{ card_lift }}%; padding-top: calc({{ card_lift }}% + 1.25rem);">
                             <span class="block w-8 h-1 accent-bar mx-auto mb-3"></span>
                             <h3 class="text-abs-blue text-xl font-bold">{{ industry.label | escape }}</h3>
