@@ -66,6 +66,7 @@ Notes:
 | `assets/js/course-offerings.js` | Loads class dates from the Seertech feed and formats them |
 | `assets/js/course-catalog.js` | Loads the all-courses feed, merges the course pages and matches search words |
 | `assets/js/catalog-page.js`, `assets/js/course-view.js` | Page logic for `/courses/` and `/courses/view/` |
+| `assets/js/header-search.js`, `_includes/header-search-form.html`, `search-data.json` | Header search (see Course catalog) |
 | `assets/js/analytics.js` | Sends site events to the GTM data layer |
 | `assets/images/training/` | ABS training graphics from the graphics team (November 2026), each as WebP plus a JPEG fallback at two or three widths: `marine`, `offshore`, `government` and `cyber` (industry artwork, PNG fallback; their white background was converted to transparency, the artwork is otherwise unchanged; Cyber is saved for a future tile), `setting-standard`, `header-banner`, and the tile patterns `bg-grey`, `bg-blue` and `bg-colorful`. Originals aren't stored here; ask graphics for them |
 | `_includes/training-picture.html` | Responsive `<picture>` for those graphics (WebP with JPEG fallback, width/height set, lazy unless `priority`) |
@@ -136,6 +137,10 @@ New portal courses get a page automatically the next day, and a course removed f
   - As of November 18, 2026 the portal has no Market Sector tags (its public filters are Category, Skill, Delivery Method, Location and dates).
   - A course in the live feed that the sync hasn't copied yet has no industry, so it shows only under All.
 - Format filter: Virtual Class, Classroom, Self-Paced Online, Online Bundle, with counts for the current search. Course pages use their front-matter `format` ("Classroom and Virtual Class" counts as both).
+- **Header search** (every page): a search box in the menu bar suggests courses as you type. Desktop: the search button beside Course Catalog opens a search row under the bar (the logo is 40px tall at 1024–1279px to make room). Phones and tablets: the box is at the top of the menu.
+  - Data: `assets/data/search.json` (built from `search-data.json`: every course page via `_includes/site-courses-list.html`, the same list the catalog uses, plus `_data/featured.yml` and the industries) merged with the live CatalogOut feed by `assets/js/course-catalog.js` (shared with the catalog), so new portal courses show up and removed ones disappear without a code change, and test records (titles starting zzz or ending in TEST) never appear. Nothing loads until the box is first used; the feed is cached in sessionStorage for 15 minutes; if the feed fails, suggestions come from the course pages alone. No cookies.
+  - Ranking (`score()` in `assets/js/header-search.js`): the title starts with the search > a whole word in the title > the start of a title word > the course code > the category tag or industry (Marine, Offshore, Government) > the description and page text. Every word must match somewhere; matching ignores case and accents and folds simple plurals ("audits" finds "auditor"). Up to 6 suggestions (title plus category, format and length) and "See all N results for …". Before typing, a tap or click shows up to 4 Popular courses from `_data/featured.yml`.
+  - Keys: Down/Up move (and open), Home/End jump while a suggestion is highlighted, Enter opens the highlighted course or runs the catalog search (`/courses/?q=`), Escape closes the list, then clears the box, then closes the search row (desktop) or menu (phones). ARIA 1.2 combobox with a listbox; a polite status message announces the number of suggestions.
 - Links: `/courses/?q=fuel&industry=offshore&format=virtual` opens a search (each part optional), and `/courses/#course-search` focuses the search box. The home page hero has no search box (removed November 4, 2026 at the owner's request); its **Browse Courses** button and the Setting The Standard **Search Courses** button open the catalog.
 - If the feed fails, the page lists the course pages on this site with a notice and a link to the portal catalog. With no JavaScript, it lists the course pages and the portal link.
 - Every course has its own page now. A course that appears in the live feed before the daily sync has copied it links to `/courses/view/?id=<course ID>`, which shows the title, format, the live Upcoming Classes panel and a **Full Course Details** link to the portal. Course IDs that have a page redirect to it. Unknown IDs show "Course Not Found".
@@ -203,8 +208,8 @@ Do not use the generic Seertech site `iplus`; its catalog is empty.
 |---|---|---|
 | `view_item` | Course page viewed | course ID, name, category |
 | `select_content` | Home page Training by Industry tile clicked | `content_type` "industry", `content_id` (marine, offshore, government) |
-| `select_item` | Course card clicked | course + list name: "Featured Courses" (home) or "Course Catalog" (`/courses/`) |
-| `search` | Catalog search, once typing pauses for 1.5 seconds or on submit (once per term) | search_term |
+| `select_item` | Course card clicked | course + list name: "Featured Courses" (home), "Course Catalog" (`/courses/`) or "Header Search" (a suggestion chosen in the header search box) |
+| `search` | Catalog search, once typing pauses for 1.5 seconds or on submit (once per term); header search, when a search is sent to the catalog (Enter or "See all results"; never per keystroke) | search_term, link_location (`catalog` or `header`) |
 | `register_click` | **Register** on a scheduled class, or **Enroll Now** on a self-paced course | course_id, course_name, offering_id, class_date, class_format ("Self-paced online" for Enroll Now, with no class_date) |
 | `register_interest_click` | **Register Interest** | course_id, course_name, offering_id |
 | `generate_lead` | Contact Us form sent successfully, sent from the Thank You page (see Contact Us form) | form_name (`contact_us`), course_name when the visitor came from a course page, link_location `contact_form`. No personal data. |
@@ -258,6 +263,7 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 | [#30](https://github.com/mmiller-eagle-org/abs-training/pull/30) | Dec 2 | Class locations match the portal: each class shows its Seertech location ("Virtual Classroom, Greece", "Classroom or Virtual Classroom, Singapore") on course pages and Featured Courses |
 | [#31](https://github.com/mmiller-eagle-org/abs-training/pull/31) | Dec 3 | Header and content alignment: logo, page content and footer line up on one left edge, menu on the right edge, at every width (was a centered 1024px column); catalog shows three columns on wide screens |
 | #32 | **open** | Exact desktop edges: the logo's visible artwork and the Log In outline set the left and right edges; logo padding, Setting The Standard artwork (sideways from 1024px), industry cards, How Can We Help cards, footer Support links and the Thank You card now line up with them; `tests/edge_alignment.py` runs in the Pages build check |
+| #33 | **open** | Header search: a search box in the menu bar suggests courses as you type, from the course pages and the live portal feed; Enter or "See all results" opens the catalog search |
 
 ## Outstanding items
 

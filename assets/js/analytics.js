@@ -5,8 +5,11 @@
 // Events
 //   view_item                course page viewed           ecommerce.items[0] = the course
 //   select_item              course card clicked          ecommerce.items[0] = the course, item_list_name
-//                            ("Featured Courses" on the home page, "Course Catalog" on /courses/)
-//   search                   course search on /courses/   search_term (sent by assets/js/catalog-page.js)
+//                            ("Featured Courses" on the home page, "Course Catalog" on /courses/, "Header Search" for a
+//                            suggestion chosen in the header search box, sent by assets/js/header-search.js)
+//   search                   course search   search_term; link_location "catalog" (assets/js/catalog-page.js) or "header"
+//                            (assets/js/header-search.js, only when a search is sent, never per keystroke; the catalog then
+//                            skips its own event for the same term)
 //   select_content           home page Training by Industry tile clicked   content_type "industry", content_id (marine, ...)
 //   register_click           Register on a scheduled class, or Enroll Now on a self-paced course
 //                            course_id, course_name, offering_id, class_date, class_format
