@@ -8,7 +8,7 @@
 {%- assign card = "group relative bg-white rounded-lg border-t-4 border-abs-blue shadow-card p-7 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1.5 hover:shadow-card-hover hover:border-abs-red focus-within:ring-2 focus-within:ring-abs-blue focus-within:ring-offset-2" -%}
 {%- assign badge = "w-12 h-12 rounded-full bg-abs-gray text-abs-blue flex items-center justify-center mb-5 transition-colors group-hover:bg-abs-blue group-hover:text-white" -%}
 {%- assign label = "inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-abs-red" -%}
-<ul class="{% if include.stack %}grid grid-cols-1 gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto{% endif %}" role="list">
+<ul class="{% if include.stack %}grid grid-cols-1 gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-6{% endif %}" role="list">
     {% unless include.skip_contact %}
     <li class="{{ card }}">
         <span class="{{ badge }}">

@@ -10,8 +10,10 @@
     <nav class="bg-abs-blue-dark border-b border-white/10" aria-label="Primary navigation">
         <div class="container mx-auto px-6 lg:px-8">
             <div class="flex items-center min-h-[72px] py-3 gap-3 sm:gap-6">
-                <a href="{{ '/' | relative_url }}" class="shrink-0 inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-abs-blue-dark rounded-sm" aria-label="ABS &amp; Affiliated Companies Training home">
-                    <!-- ABS Training wordmark (white on transparent, 1950 x 376); the link names it, so the image alt is empty -->
+                <a href="{{ '/' | relative_url }}" class="shrink-0 inline-flex items-center lg:-ml-[5.75px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-abs-blue-dark rounded-sm" aria-label="ABS &amp; Affiliated Companies Training home">
+                    <!-- ABS Training wordmark (white on transparent, 1950 x 376); the link names it, so the image alt is empty.
+                         The PNG has 45px of transparent padding each side (5.75px at 48px tall); on desktop the link is pulled
+                         left by that much so the visible artwork starts on the content edge. Change it with the logo height. -->
                     <picture><source type="image/webp" srcset="{{ '/assets/abs-training-logo-white-480.webp' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.webp' | relative_url }} 720w" sizes="(min-width: 1024px) 249px, (min-width: 640px) 208px, 187px"><img src="{{ '/assets/abs-training-logo-white-480.png' | relative_url }}" srcset="{{ '/assets/abs-training-logo-white-480.png' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.png' | relative_url }} 720w" sizes="(min-width: 1024px) 249px, (min-width: 640px) 208px, 187px" alt="" width="1950" height="376" class="h-9 sm:h-10 lg:h-12 w-auto"></picture>
                 </a>
 
