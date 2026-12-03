@@ -192,8 +192,8 @@
             link = linkButton(options.learningPath, 'View the ' + pathLabel, true);
             link.dataset.track = 'register';
             link.dataset.classFormat = pathLabel;
-            box.appendChild(notice('route', pathLabel,
-                'This ' + pathLabel.toLowerCase() + ' is a series of courses. See what it includes and enroll on the ABS Training portal.', link));
+            box.appendChild(notice('route', 'A Series of Courses',
+                'See what this ' + pathLabel.toLowerCase() + ' includes and enroll on the ABS Training portal.', link));
             announce(pathLabel + '. Enroll on the ABS Training portal.');
             return;
         }
