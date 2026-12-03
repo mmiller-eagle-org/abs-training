@@ -511,6 +511,8 @@
         var r = row.getBoundingClientRect(), l = logo.getBoundingClientRect(), b = toggle.getBoundingClientRect();
         var start = Math.min(l.right + LOGO_GAP, links.getBoundingClientRect().left);
         panel.style.setProperty('--hs-left', Math.floor(start - r.left) + 'px');
+        // How far the spring may overshoot to the left: up to 48px, always stopping 12px short of the logo
+        panel.style.setProperty('--hs-bleed', Math.max(0, Math.min(48, Math.floor(start - l.right - 12))) + 'px');
         panel.style.setProperty('--hs-right', Math.round(r.right - b.left + 8) + 'px');
     }
 

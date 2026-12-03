@@ -148,22 +148,24 @@
             transition: visibility 0s linear 0.24s;
         }
         .search-open .hs-bar { visibility: visible; transition: visibility 0s; }
-        /* The field is 106% of the search area wide (right-aligned), with 6% of padding on its left; clip-path reveals
-           it from the button leftward, and the spring's overshoot briefly shows the extra 6% (never reaching the logo). */
+        /* The field is the search area plus a bleed on its left (--hs-bleed, set by assets/js/header-search.js so it always
+           stops 12px short of the logo); clip-path reveals it from the button leftward, and the spring's overshoot briefly
+           shows the bleed. Revealing with clip-path, not width, means nothing is laid out again (no layout shift). */
         .hs-field {
             position: absolute;
             top: 0;
             bottom: 0;
             right: 0;
-            width: 106%;
-            padding-left: 6%;
+            width: calc(100% + var(--hs-bleed, 1.5rem));
+            padding-left: var(--hs-bleed, 1.5rem);
+            border-radius: 9999px;
             opacity: 0;
             clip-path: inset(0 0 0 calc(100% - 2.75rem) round 9999px);
             transition: clip-path 0.22s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.16s ease-in 0.06s;
         }
         .search-open .hs-field {
             opacity: 1;
-            clip-path: inset(-6px -6px -6px calc(5.66% - 6px) round 9999px);
+            clip-path: inset(-6px -6px -6px calc(var(--hs-bleed, 1.5rem) - 6px) round 9999px);
             transition: clip-path 0.44s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.12s ease-out;
         }
         .hs-ring {
@@ -171,7 +173,7 @@
             top: 0;
             bottom: 0;
             right: 0;
-            left: 5.66%;
+            left: var(--hs-bleed, 1.5rem);
             border-radius: 9999px;
             pointer-events: none;
         }
