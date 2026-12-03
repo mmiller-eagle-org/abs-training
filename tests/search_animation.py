@@ -4,7 +4,7 @@ Slows the page's animations 10x, then freezes and screenshots the header bar fra
 closes, at 1024, 1280, 1440, 1920 and 2560px. In every frame: no white pixels between the logo and the field's own outline
 (its painted left edge, including the stretch transform and clip-path, less the 4px focus ring), so there is never a second
 white bar; nothing white past the red Search button; only one red shape; nothing touching the logo. It also checks that
-the field stretches a little past its final edge and settles exactly on it, and that suggestions stay hidden until the
+the field settles softly (overshoot visible but at most 1% of its width) exactly on its final edge, and that suggestions stay hidden until the
 field has finished growing.
 
   python tests/search_animation.py _site [--channel msedge] [--shots folder]   (saves a few frames and a GIF at 1440)
@@ -123,7 +123,10 @@ with sync_playwright() as p:
             if not grab('close') and i > 3: break
         check("%d every frame is one white shape (and one red button) inside its own outline, clear of the logo" % w, not bad, bad[:4])
         settled = settled_now
-        check("%d the field stretches a little past its final edge, then settles" % w, lefts and min(lefts[:n_open_lefts]) < g['left'] - 3 and abs(settled - g['left']) <= 1.5, (round(min(lefts), 1) if lefts else None, settled, g['left']))
+        width = g['right'] - g['left']
+        over = (g['left'] - min(lefts[:n_open_lefts])) if lefts else 0
+        check("%d subtle settle: overshoot visible but at most 1%% of the field, then settles exactly" % w,
+              lefts and 0.5 <= over <= 0.01 * width + 0.5 and abs(settled - g['left']) <= 1.5, (round(over, 1), round(0.01 * width, 1), settled, g['left']))
         check("%d suggestions wait until the field has grown" % w, not popup_early, popup_early[:5])
         print("   frames: open %d, close %d" % (n_open, len(frames) - n_open))
         if w == 1440 and SHOTS:
