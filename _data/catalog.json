@@ -1,6 +1,6 @@
 {
  "source": "https://portal.abs-training.com/catalog/abs/region/gl/lang/en-us/",
- "count": 48,
+ "count": 50,
  "courses": [
   {
    "id": "226070634",
@@ -205,6 +205,50 @@
    "image": "https://portal.abs-training.com/pv2/220099387/78/images/courseicons/C-AIS001_Thumbnail.jpg?.06&v0810122403",
    "portal_url": "",
    "image_file": "/assets/images/courses/226074873.jpg"
+  },
+  {
+   "id": "230353818",
+   "offering_id": "",
+   "title": "Cybersecurity for Auditors Web-Based + Workshop Program",
+   "code": "",
+   "format": "Virtual Class",
+   "duration": "35 minutes",
+   "tag": "Maritime",
+   "summary": "",
+   "description": [],
+   "objectives": [],
+   "audience": "",
+   "prerequisites": [],
+   "other_sections": {},
+   "categories": [],
+   "skills": [],
+   "market_sectors": [],
+   "price": "USD 1100.00",
+   "image": "",
+   "portal_url": "",
+   "image_file": ""
+  },
+  {
+   "id": "230011083",
+   "offering_id": "",
+   "title": "Cybersecurity for Auditors Web-Based Program",
+   "code": "",
+   "format": "Virtual Class",
+   "duration": "35 minutes",
+   "tag": "Maritime",
+   "summary": "",
+   "description": [],
+   "objectives": [],
+   "audience": "",
+   "prerequisites": [],
+   "other_sections": {},
+   "categories": [],
+   "skills": [],
+   "market_sectors": [],
+   "price": "USD 150.00",
+   "image": "",
+   "portal_url": "",
+   "image_file": ""
   },
   {
    "id": "226074836",
@@ -903,25 +947,25 @@
    "image_file": "/assets/images/courses/226074839.jpg"
   },
   {
-   "id": "226074875",
+   "id": "231277593",
    "offering_id": "",
-   "title": "ISM ISPS MLC (2006) Internal Auditor Awareness",
-   "code": "C-ARC005",
+   "title": "ISM ISPS MLC (2006) Internal Auditor Refresher",
+   "code": "C-ARC013",
    "format": "Virtual Class",
-   "duration": "3 days",
+   "duration": "2 days",
    "tag": "Auditing",
-   "summary": "This three-day course engages internal auditing skills across safety, security and maritime labour management systems.",
+   "summary": "Refresh your internal auditing skills across safety, security and maritime labour management systems.",
    "description": [
-    "This three-day course engages internal auditing skills across safety, security and maritime labour management systems. Participants will reinforce their ability to plan, conduct, report and follow up audits against the International Safety Management (ISM) Code, International Ship and Port Facility Security (ISPS) Code and Maritime Labour Convention, 2006 (MLC, 2006)."
+    "Refresh your internal auditing skills across safety, security and maritime labour management systems. This two-day course reinforces how to plan, conduct, report and follow up audits against the International Safety Management (ISM) Code, International Ship and Port Facility Security (ISPS) Code and Maritime Labour Convention, 2006 (MLC, 2006)."
    ],
    "objectives": [
-    "Recall the ISM, ISPS and MLC, 2006 requirements.",
     "Plan integrated internal audits with clear scope, criteria and checklists.",
     "Gather objective evidence through interviews, records and sampling.",
+    "Assess ISM, ISPS and MLC, 2006 requirements.",
     "Write factual findings and audit reports.",
     "Verify corrective action and follow-up effectiveness."
    ],
-   "audience": "This course is designed for experienced shipboard and shore-based personnel who conduct or support internal audits of safety, security and maritime labour management systems, including Designated Persons Ashore and support personnel, marine superintendents, fleet auditors and HSQE officers, Company Security Officers and compliance personnel, crewing and MLC support staff, or senior officers with internal audit responsibilities",
+   "audience": "For experienced shipboard and shore-based personnel who conduct or support internal audits of safety, security and maritime labour management systems, including: Designated Persons Ashore and support personnel Marine superintendents, fleet auditors and HSQE officers Company Security Officers and compliance personnel Crewing and MLC support staff Senior officers with internal audit responsibilities",
    "prerequisites": [],
    "other_sections": {},
    "categories": [
@@ -932,9 +976,9 @@
    ],
    "market_sectors": [],
    "price": "",
-   "image": "https://portal.abs-training.com/content-server/public/resource/220099387/143611FFA0F2FF97E5C6BCE7ADA1298A8577D923B379B534CF37D2D36BD17A72?v2910072625",
+   "image": "https://portal.abs-training.com/content-server/public/resource/220099387/D77BE264232CA57E3B358962B383506790D9B559667837E2A4B40A7371B827C2?v0312114720",
    "portal_url": "",
-   "image_file": "/assets/images/courses/226074875.jpg"
+   "image_file": "/assets/images/courses/231277593.jpg"
   },
   {
    "id": "226074870",
@@ -1723,5 +1767,5 @@
    "image_file": "/assets/images/courses/226074863.jpg"
   }
  ],
- "updated": "2026-12-02T07:59:36Z"
+ "updated": "2026-12-03T20:38:19Z"
 }
