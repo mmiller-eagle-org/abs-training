@@ -278,7 +278,7 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 | [#32](https://github.com/mmiller-eagle-org/abs-training/pull/32) | Dec 3 | Exact desktop edges: the logo's visible artwork and the Log In outline set the left and right edges; logo padding, Setting The Standard artwork (sideways from 1024px), industry cards, How Can We Help cards, footer Support links and the Thank You card now line up with them; `tests/edge_alignment.py` runs in the Pages build check |
 | [#33](https://github.com/mmiller-eagle-org/abs-training/pull/33) | Dec 3 | Header search: a search box in the menu bar suggests courses as you type, from the course pages and the live portal feed; Enter or "See all results" opens the catalog search. On desktop the field springs open leftward in the bar over the menu links, with the page blurred and dimmed behind it |
 | [#35](https://github.com/mmiller-eagle-org/abs-training/pull/35) | Dec 3 | Test course allowlist (`_data/shown_test_courses.yml`), Process Safety Management TEST shown again; links in portal descriptions now carry over to course pages (http, https, mailto and tel only; external links open in a new tab) |
-| formats | **open** | Formats are now Virtual Class, Classroom and Learning Path (`_data/formats.yml`); Self-Paced Online removed and kept dormant as eLearning; the sync recognises learning paths (format, description, portal link), which the December 3 refresh had labeled Virtual Class |
+| #36 | **open** | Formats are now Virtual Class, Classroom and Learning Path (`_data/formats.yml`); Self-Paced Online removed and kept dormant as eLearning; the sync recognises learning paths (format, description, portal link), which the December 3 refresh had labeled Virtual Class |
 
 ## Outstanding items
 
