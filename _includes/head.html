@@ -9,6 +9,8 @@
 
     <!-- Course formats (_data/formats.yml) for assets/js/course-catalog.js and the header search -->
     <script>window.absFormats = {{ site.data.formats | jsonify }};</script>
+    <!-- Market Sector attribute and the names each industry accepts (_data/market_sector.yml, _data/industries.yml) -->
+    <script>window.absMarketSector = { "attribute": {{ site.data.market_sector.attribute | jsonify }}, "ignore": {{ site.data.market_sector.ignore | jsonify }}, "industries": [{% for industry in site.data.industries.industries %}{ "id": {{ industry.id | jsonify }}, "label": {{ industry.label | jsonify }}, "names": {{ industry.portal_names | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}] };</script>
 
     <!-- Tailwind CSS (for styling) -->
     <script src="https://cdn.tailwindcss.com"></script>

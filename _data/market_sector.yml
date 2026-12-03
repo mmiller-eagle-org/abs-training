@@ -1,0 +1,17 @@
+# Market Sector: which Seertech attribute says which industries a course belongs to (Marine, Offshore, Government in
+# _data/industries.yml; each industry's portal_names lists the values it accepts, compared ignoring case, spaces and
+# "&" vs "and"). Used by the daily sync (scripts/sync_catalog.py) and the live catalog (assets/js/course-catalog.js).
+#
+# Seertech has two configurable attributes with the display label "Market Sector" (confirmed by Jennifer Harrison,
+# November 18, 2026). Only the content object one is set on each course's profile, so that's the one we read.
+# The sync and the catalog look for it, in this order, in any public source: a CatalogOut report column, a portal search
+# facet or result field, the course details page's content attributes, and a "Market Sector" group in the course
+# categories. A column, facet, class or field carrying the attribute's id or name wins over a generic "sector" match.
+# As of December 3, 2026 it isn't published in any of them (the sync logs "Market Sector: not found ...").
+attribute:
+  name: MarketSector     # content object attribute (on each course's profile)
+  id: "225723077"
+  label: Market Sector
+ignore:
+  name: Market_Sector    # user attribute (a learner's own sector, not the course's); never read
+  id: "225569412"
