@@ -204,6 +204,17 @@
 
     function render(announceDelay) {
         if (!courses) return;
+        // Formats marked "when-used" in _data/formats.yml are offered only while some course has them; a link to an
+        // unused one (such as an old ?format=online) shows all formats instead of an empty list
+        Array.prototype.forEach.call(filter.querySelectorAll('[data-format-show="when-used"]'), function (option) {
+            var id = option.getAttribute('data-format-option');
+            option.hidden = !courses.some(function (c) { return c.formats.indexOf(id) !== -1; });
+            if (option.hidden && format === id) {
+                format = '';
+                filter.querySelector('input[value=""]').checked = true;
+                writeUrl();
+            }
+        });
         var found = matches();
         function inIndustry(m) { return !industry || m.course.industries.indexOf(industry) !== -1; }
         function inFormat(m) { return !format || m.course.formats.indexOf(format) !== -1; }
@@ -225,11 +236,6 @@
             option.querySelector('[data-industry-count]').textContent = '(' + industryCounts[option.getAttribute('data-industry-option')] + ')';
         });
 
-        // Formats marked "when-used" in _data/formats.yml are offered only while some course has them
-        Array.prototype.forEach.call(filter.querySelectorAll('[data-format-show="when-used"]'), function (option) {
-            var id = option.getAttribute('data-format-option');
-            option.hidden = !courses.some(function (c) { return c.formats.indexOf(id) !== -1; }) && format !== id;
-        });
         var shown = forFormats.filter(inFormat);
         var searching = !shown.length && isSearching();
         results.textContent = '';
