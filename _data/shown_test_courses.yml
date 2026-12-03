@@ -1,0 +1,5 @@
+# Portal test courses to show on the site anyway (one course ID per line, as in featured.yml).
+# The daily sync (scripts/sync_catalog.py) normally skips portal records whose title starts with "zzz" or ends in the
+# word "TEST". A course listed here gets its page, catalog card, header search entry and sitemap entry like any other
+# course. To hide it again, delete its line (or put # in front of it); the next sync removes its page.
+- "230555562"  # Process Safety Management TEST (shown December 3, 2026 so Seertech can check that description links carry over)
