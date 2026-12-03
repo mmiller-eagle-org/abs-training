@@ -289,7 +289,8 @@
         }
 
         function addOption(content, action, extraClass) {
-            var node = el('div', 'flex min-h-[48px] cursor-pointer items-start gap-3 px-4 py-2.5 hover:bg-gray-50 ' + (extraClass || ''));
+            var roomy = form.hasAttribute('data-menu-search');
+            var node = el('div', 'flex cursor-pointer items-start gap-3 px-4 hover:bg-gray-50 ' + (roomy ? 'min-h-[56px] py-3 ' : 'min-h-[48px] py-2.5 ') + (extraClass || ''));
             node.id = idBase + '-option-' + options.length;
             node.setAttribute('role', 'option');
             node.setAttribute('aria-selected', 'false');
@@ -502,7 +503,7 @@
     var root = document.documentElement;
     var barOpen = false;
     var popularTimer;
-    // The gap kept clear between the logo and the field, so the spring's overshoot never reaches the logo
+    // The gap kept clear between the logo and the field, so the stretch (2% of the field) never reaches the logo
     // (at most; at 1024px the links start closer to the logo, so the field starts at the first link)
     var LOGO_GAP = 48;
 
@@ -511,8 +512,6 @@
         var r = row.getBoundingClientRect(), l = logo.getBoundingClientRect(), b = toggle.getBoundingClientRect();
         var start = Math.min(l.right + LOGO_GAP, links.getBoundingClientRect().left);
         panel.style.setProperty('--hs-left', Math.floor(start - r.left) + 'px');
-        // How far the spring may overshoot to the left: up to 48px, always stopping 12px short of the logo
-        panel.style.setProperty('--hs-bleed', Math.max(0, Math.min(48, Math.floor(start - l.right - 12))) + 'px');
         panel.style.setProperty('--hs-right', Math.round(r.right - b.left + 8) + 'px');
     }
 
@@ -550,10 +549,21 @@
             root.style.overflow = 'hidden';
             setInert(true);
             panelBox.input.focus({ preventScroll: true });
-            // Popular courses drop down once the field has mostly grown
-            popularTimer = setTimeout(function () { panelBox.showPopular(); }, 180);
+            // Suggestions (popular courses at first) appear only once the field has finished growing
+            panel.classList.add('is-growing');
+            var field = panel.querySelector('[data-search-field]');
+            var grown = function (e) {
+                if (e && (e.target !== field || e.propertyName !== 'clip-path')) return;
+                field.removeEventListener('transitionend', grown);
+                clearTimeout(popularTimer);
+                panel.classList.remove('is-growing');
+                if (barOpen) panelBox.showPopular();
+            };
+            field.addEventListener('transitionend', grown);
+            popularTimer = setTimeout(grown, 700);
         } else {
             panelBox.close();
+            panel.classList.remove('is-growing');
             root.classList.remove('search-open');
             root.style.overflow = '';
             setInert(false);

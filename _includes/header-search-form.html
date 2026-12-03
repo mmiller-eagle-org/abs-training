@@ -2,26 +2,25 @@
   Header search box for phones and tablets: a combobox (ARIA 1.2 pattern) whose listbox suggests courses as you type,
   at the top of the menu in _includes/nav.html (the desktop field is in the bar itself). include.id makes the ids unique. Behavior: assets/js/header-search.js. Without JavaScript it is a plain form that opens /courses/?q=.
 {%- endcomment -%}
-<form role="search" aria-label="Courses" action="{{ '/courses/' | relative_url }}" method="get" data-header-search
+<form role="search" aria-label="Courses" action="{{ '/courses/' | relative_url }}" method="get" data-header-search data-menu-search
       data-search-data="{{ '/assets/data/search.json' | relative_url }}" data-catalog-script="{{ '/assets/js/course-catalog.js' | relative_url }}"
-      class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4 normal-case tracking-normal">
-    <label for="{{ include.id }}-input" class="shrink-0 text-sm font-bold text-white">Search courses</label>
-    <div class="flex min-w-0 flex-1 gap-2 sm:max-w-2xl">
-        <div class="relative min-w-0 flex-1">
-            <span class="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-gray-600" aria-hidden="true">search</span>
-            <input id="{{ include.id }}-input" name="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
-                   aria-controls="{{ include.id }}-list" aria-describedby="{{ include.id }}-hint" autocomplete="off" autocapitalize="off"
-                   spellcheck="false" enterkeyhint="search" maxlength="100" placeholder="Course name, topic or code" data-search-input
-                   class="w-full min-h-[44px] rounded-full border-2 border-white bg-white pl-11 pr-4 text-base text-abs-blue-dark placeholder:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-abs-blue-dark">
-            <p id="{{ include.id }}-hint" class="sr-only">Suggestions appear as you type. Use the up and down arrow keys to review them and Enter to open one.</p>
-            <!-- Suggestions: positioned over the page, so opening them never moves anything else -->
-            <div class="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-gray-200 bg-white text-left shadow-card-hover" data-search-popup hidden>
-                <p class="px-4 pt-3 pb-1 text-xs font-bold uppercase tracking-wider text-gray-600" aria-hidden="true" data-search-heading hidden></p>
-                <p class="px-4 pt-4 pb-2 text-sm leading-relaxed text-gray-700" data-search-message hidden></p>
-                <div id="{{ include.id }}-list" role="listbox" aria-label="Course suggestions" class="max-h-[min(60vh,28rem)] overflow-y-auto overscroll-contain py-1" data-search-list></div>
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary shrink-0 !px-5 focus-visible:ring-white focus-visible:ring-offset-abs-blue-dark">Search</button>
+      class="normal-case tracking-normal">
+    <label for="{{ include.id }}-input" class="mb-2 block text-sm font-bold text-white">Search courses</label>
+    <!-- Full-width white field with the Search button inside its right end (48px tall; 16px text so phones don't zoom) -->
+    <div class="relative flex h-12 items-center rounded-full bg-white focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-abs-blue-dark">
+        <span class="material-symbols-outlined pointer-events-none ml-3.5 text-[22px] text-gray-600" aria-hidden="true">search</span>
+        <input id="{{ include.id }}-input" name="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+               aria-controls="{{ include.id }}-list" aria-describedby="{{ include.id }}-hint" autocomplete="off" autocapitalize="off"
+               spellcheck="false" enterkeyhint="search" maxlength="100" placeholder="Search courses" data-search-input
+               class="h-full min-w-0 flex-1 bg-transparent pl-2.5 pr-2 text-base text-abs-blue-dark placeholder:text-gray-600 focus:outline-none">
+        <p id="{{ include.id }}-hint" class="sr-only">Suggestions appear as you type. Use the up and down arrow keys to review them and Enter to open one.</p>
+        <button type="submit" class="btn btn-primary mr-1 shrink-0 !min-h-[40px] h-10 !px-4">Search</button>
+    </div>
+    <!-- Suggestions span the full menu width and flow in the menu (the page scrolls; no scroll area of their own) -->
+    <div class="mt-3 overflow-hidden rounded-xl border border-gray-200 bg-white text-left shadow-card-hover" data-search-popup hidden>
+        <p class="px-4 pt-3 pb-1 text-xs font-bold uppercase tracking-wider text-gray-600" aria-hidden="true" data-search-heading hidden></p>
+        <p class="px-4 pt-4 pb-2 text-sm leading-relaxed text-gray-700" data-search-message hidden></p>
+        <div id="{{ include.id }}-list" role="listbox" aria-label="Course suggestions" class="py-1" data-search-list></div>
     </div>
     <p role="status" class="sr-only" data-search-status></p>
 </form>
