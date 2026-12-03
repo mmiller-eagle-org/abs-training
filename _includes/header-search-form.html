@@ -1,7 +1,6 @@
 {%- comment -%}
-  Header search box: a combobox (ARIA 1.2 pattern) whose listbox suggests courses as you type. Used twice in
-  _includes/nav.html: in the desktop search row and at the top of the phone and tablet menu. include.id makes the ids
-  unique. Behavior: assets/js/header-search.js. Without JavaScript it is a plain form that opens /courses/?q=.
+  Header search box for phones and tablets: a combobox (ARIA 1.2 pattern) whose listbox suggests courses as you type,
+  at the top of the menu in _includes/nav.html (the desktop field is in the bar itself). include.id makes the ids unique. Behavior: assets/js/header-search.js. Without JavaScript it is a plain form that opens /courses/?q=.
 {%- endcomment -%}
 <form role="search" aria-label="Courses" action="{{ '/courses/' | relative_url }}" method="get" data-header-search
       data-search-data="{{ '/assets/data/search.json' | relative_url }}" data-catalog-script="{{ '/assets/js/course-catalog.js' | relative_url }}"

@@ -14,7 +14,7 @@
 //
 // Keys: Down/Up move through suggestions (and open them), Home/End jump while a suggestion is highlighted,
 // Enter opens the highlighted course or searches the catalog (/courses/?q=), Escape closes the suggestions,
-// then clears the text, then closes the desktop search row (or the phone menu).
+// then clears the text, then closes the desktop search (or the phone menu). Desktop: see "the field grows in the bar" below.
 // Analytics: "search" (search_term) when a search is sent to the catalog; "select_item" with item_list_name
 // "Header Search" when a suggestion is chosen. Nothing is sent while typing.
 (function () {
@@ -486,32 +486,91 @@
 
     Array.prototype.forEach.call(forms, function (form) { boxes.push(new SearchBox(form)); });
 
-    // ---------- Desktop search row ----------
+    // ---------- Desktop: the field grows in the bar ----------
+    // Opening: the field grows leftward over the menu links (which fade out and become inert), the page behind the bar
+    // blurs and dims under a scrim, and the page itself (main, footer, cookie banner, skip link) becomes inert and stops
+    // scrolling, so focus can only move between the logo, the search field, the button, Course Catalog and Log In.
+    // Escape (from anywhere), the button or a click on the scrim closes it and returns focus to the button.
 
     var toggle = document.querySelector('[data-search-toggle]');
     var panel = document.getElementById('header-search-panel');
     var panelBox = panel && boxes.filter(function (b) { return panel.contains(b.input); })[0];
+    var row = document.querySelector('[data-nav-row]');
+    var links = document.querySelector('[data-nav-links]');
+    var scrim = document.querySelector('[data-search-scrim]');
+    var logo = row && row.querySelector('a[aria-label]');
+    var root = document.documentElement;
+    var barOpen = false;
+    var popularTimer;
+    // The gap kept clear between the logo and the field, so the spring's overshoot never reaches the logo
+    var LOGO_GAP = 48;
+
+    // The field spans from just after the logo to just before the search button
+    function place() {
+        var r = row.getBoundingClientRect(), l = logo.getBoundingClientRect(), b = toggle.getBoundingClientRect();
+        panel.style.setProperty('--hs-left', Math.round(l.right - r.left + LOGO_GAP) + 'px');
+        panel.style.setProperty('--hs-right', Math.round(r.right - b.left + 8) + 'px');
+    }
+
+    function behind() {
+        return [document.getElementById('main'), document.querySelector('body > footer'), document.getElementById('consent-banner'),
+            document.querySelector('a[href="#main"]'), links].filter(Boolean);
+    }
+
+    function setInert(on) {
+        behind().forEach(function (el) {
+            if (on) {
+                el.setAttribute('inert', '');
+                el.setAttribute('aria-hidden', 'true');
+            } else {
+                el.removeAttribute('inert');
+                el.removeAttribute('aria-hidden');
+            }
+        });
+    }
 
     function setPanel(open, returnFocus) {
         if (!toggle || !panel || !panelBox) return;
+        clearTimeout(popularTimer);
+        if (open === barOpen) {
+            if (open) panelBox.input.focus({ preventScroll: true });
+            return;
+        }
+        barOpen = open;
         toggle.setAttribute('aria-expanded', String(open));
         toggle.querySelector('[data-search-toggle-icon]').textContent = open ? 'close' : 'search';
-        panel.hidden = !open;
         if (open) {
-            panelBox.input.focus();
-            panelBox.showPopular();
+            place();
+            root.classList.add('search-open');
+            // scrollbar-gutter: stable (head.html) keeps the page from shifting when the scrollbar goes
+            root.style.overflow = 'hidden';
+            setInert(true);
+            panelBox.input.focus({ preventScroll: true });
+            // Popular courses drop down once the field has mostly grown
+            popularTimer = setTimeout(function () { panelBox.showPopular(); }, 180);
         } else {
             panelBox.close();
-            if (returnFocus) toggle.focus();
+            root.classList.remove('search-open');
+            root.style.overflow = '';
+            setInert(false);
+            if (returnFocus) toggle.focus({ preventScroll: true });
         }
     }
 
-    if (toggle && panel && panelBox) {
-        toggle.addEventListener('click', function () { setPanel(toggle.getAttribute('aria-expanded') !== 'true'); });
+    if (toggle && panel && panelBox && row && logo) {
+        toggle.addEventListener('click', function () { setPanel(!barOpen); });
         // Load the data as soon as someone points at or focuses the button, so suggestions are ready on open
         ['pointerenter', 'focus'].forEach(function (type) {
             toggle.addEventListener(type, function () { load(panel.querySelector('[data-header-search]')); }, { once: true });
         });
+        if (scrim) scrim.addEventListener('click', function () { setPanel(false, true); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && barOpen) {
+                e.preventDefault();
+                setPanel(false, true);
+            }
+        });
+        window.addEventListener('resize', function () { if (barOpen) place(); });
         window.matchMedia('(min-width: 1024px)').addEventListener('change', function (mq) { if (!mq.matches) setPanel(false); });
     }
 })();

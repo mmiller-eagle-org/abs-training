@@ -7,9 +7,9 @@
     {%- if page.url == '/contact/' -%}{%- assign nav_contact_current = 'page' -%}
     {%- elsif page.url contains '/contact/' -%}{%- assign nav_contact_current = 'location' -%}{%- endif -%}
     <!-- TOP NAVIGATION BAR -->
-    <nav class="bg-abs-blue-dark border-b border-white/10" aria-label="Primary navigation">
+    <nav class="relative z-50 bg-abs-blue-dark border-b border-white/10" aria-label="Primary navigation">
         <div class="container mx-auto px-6 lg:px-8">
-            <div class="flex items-center min-h-[72px] py-3 gap-3 sm:gap-6">
+            <div class="relative flex items-center min-h-[72px] py-3 gap-3 sm:gap-6" data-nav-row>
                 <a href="{{ '/' | relative_url }}" class="shrink-0 inline-flex items-center lg:-ml-[4.79px] xl:-ml-[5.75px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-abs-blue-dark rounded-sm" aria-label="ABS &amp; Affiliated Companies Training home">
                     <!-- ABS Training wordmark (white on transparent, 1950 x 376); the link names it, so the image alt is empty.
                          The PNG has 45px of transparent padding each side (45/1950 of its width: 4.79px at 40px tall, 5.75px at
@@ -18,17 +18,45 @@
                     <picture><source type="image/webp" srcset="{{ '/assets/abs-training-logo-white-480.webp' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.webp' | relative_url }} 720w" sizes="(min-width: 1280px) 249px, (min-width: 640px) 208px, 187px"><img src="{{ '/assets/abs-training-logo-white-480.png' | relative_url }}" srcset="{{ '/assets/abs-training-logo-white-480.png' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.png' | relative_url }} 720w" sizes="(min-width: 1280px) 249px, (min-width: 640px) 208px, 187px" alt="" width="1950" height="376" class="h-9 sm:h-10 xl:h-12 w-auto"></picture>
                 </a>
 
-                <div class="hidden lg:flex ml-auto items-center gap-5 xl:gap-7 text-xs font-bold uppercase tracking-wider text-white/85">
+                <div class="hidden lg:flex ml-auto items-center gap-5 xl:gap-7 text-xs font-bold uppercase tracking-wider text-white/85" data-nav-links>
                     <a href="/#industries-title" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Industries</a>
                     <a href="{{ '/courses/' | relative_url }}"{% if nav_courses_current %} aria-current="{{ nav_courses_current }}"{% endif %} class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">Courses</a>
                     <a href="/#why-title" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Why ABS</a>
                     <a href="{{ '/contact/' | relative_url }}"{% if nav_contact_current %} aria-current="{{ nav_contact_current }}"{% endif %} class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">Contact Us</a>
                 </div>
 
+                <!-- Desktop search (1024px and up). The search button opens it: the white field grows leftward out of the
+                     button over the menu links (which fade out and become inert), between the logo and the button. The logo,
+                     Course Catalog and Log In never move. Positioned by assets/js/header-search.js (--hs-left, --hs-right);
+                     motion and the page scrim are styled in _includes/head.html. -->
+                <div id="header-search-panel" class="hs-bar hidden lg:block" data-search-bar>
+                    <form role="search" aria-label="Courses" action="{{ '/courses/' | relative_url }}" method="get" data-header-search
+                          data-search-data="{{ '/assets/data/search.json' | relative_url }}" data-catalog-script="{{ '/assets/js/course-catalog.js' | relative_url }}"
+                          class="relative h-full normal-case tracking-normal">
+                        <label for="header-search-input" class="sr-only">Search courses</label>
+                        <div class="hs-field flex items-center rounded-full bg-white shadow-search focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-abs-blue-dark" data-search-field>
+                            <span class="material-symbols-outlined pointer-events-none ml-3.5 text-[20px] text-gray-600" aria-hidden="true">search</span>
+                            <input id="header-search-input" name="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                                   aria-controls="header-search-list" aria-describedby="header-search-hint" autocomplete="off" autocapitalize="off"
+                                   spellcheck="false" enterkeyhint="search" maxlength="100" placeholder="Course name, topic or code" data-search-input
+                                   class="h-full min-w-0 flex-1 bg-transparent pl-2.5 pr-2 text-base text-abs-blue-dark placeholder:text-gray-600 focus:outline-none">
+                            <p id="header-search-hint" class="sr-only">Suggestions appear as you type. Use the up and down arrow keys to review them and Enter to open one.</p>
+                            <button type="submit" class="btn btn-primary mr-1 shrink-0 !min-h-[36px] h-9 !px-4">Search</button>
+                        </div>
+                        <!-- Suggestions drop down from the field, over the page scrim -->
+                        <div class="hs-pop absolute inset-x-0 top-full z-10 mt-3 overflow-hidden rounded-xl border border-gray-200 bg-white text-left shadow-card-hover" data-search-popup hidden>
+                            <p class="px-4 pt-3 pb-1 text-xs font-bold uppercase tracking-wider text-gray-600" aria-hidden="true" data-search-heading hidden></p>
+                            <p class="px-4 pt-4 pb-2 text-sm leading-relaxed text-gray-700" data-search-message hidden></p>
+                            <div id="header-search-list" role="listbox" aria-label="Course suggestions" class="max-h-[min(60vh,28rem)] overflow-y-auto overscroll-contain py-1" data-search-list></div>
+                        </div>
+                        <p role="status" class="sr-only" data-search-status></p>
+                    </form>
+                </div>
+
                 <!-- Below 640px the wide wordmark, Log in and menu button don't fit side by side, so Log in moves into the phone menu -->
                 <div class="shrink-0 ml-auto lg:ml-0 flex items-center gap-3">
                     <!-- Desktop: opens the search row below the bar. Phones and tablets have the search box in the menu. -->
-                    <button type="button" data-search-toggle aria-expanded="false" aria-controls="header-search-panel" class="hidden lg:inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-full text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                    <button type="button" data-search-toggle aria-expanded="false" aria-controls="header-search-panel" class="hidden lg:inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-full text-white hover:bg-white/10 aria-expanded:bg-white/15 active:scale-90 transition-[background-color,transform] duration-150 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                         <span class="material-symbols-outlined text-[24px]" aria-hidden="true" data-search-toggle-icon>search</span>
                         <span class="sr-only">Search courses</span>
                     </button>
@@ -43,13 +71,6 @@
                         <span class="sr-only">Menu</span>
                     </button>
                 </div>
-            </div>
-        </div>
-
-        <!-- Desktop search row, opened by the search button -->
-        <div id="header-search-panel" class="hidden lg:block border-t border-white/10" hidden>
-            <div class="container mx-auto px-6 lg:px-8 py-4">
-                {% include header-search-form.html id="header-search" %}
             </div>
         </div>
 
@@ -68,6 +89,8 @@
             </ul>
         </div>
     </nav>
+    <!-- Blurs and dims the page while the desktop search is open; clicking it closes the search -->
+    <div class="hs-scrim" aria-hidden="true" data-search-scrim></div>
     <script src="{{ '/assets/js/header-search.js' | relative_url }}" defer></script>
 
     <script>

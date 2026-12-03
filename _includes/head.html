@@ -132,6 +132,65 @@
                 .glass-panel { background-color: #002A4E; -webkit-backdrop-filter: none; backdrop-filter: none; }
             }
         }
+        /* Header search (desktop, _includes/nav.html). The field grows leftward from the search button with a gentle
+           spring (about 5% overshoot) and closes with a quicker, softer ease; the page behind blurs and dims. Visitors who
+           ask for less motion get the end states at once (the reduced-motion rule above), and those who ask for less
+           transparency get a solid scrim. */
+        :root { --hs-spring: linear(0, 0.024 2.5%, 0.087 5%, 0.175 7.5%, 0.277 10%, 0.385 12.5%, 0.492 15%, 0.593 17.5%, 0.686 20%, 0.768 22.5%, 0.838 25%, 0.897 27.5%, 0.945 30%, 0.982 32.5%, 1.01 35%, 1.03 37.5%, 1.043 40%, 1.051 42.5%, 1.054 45%, 1.054 47.5%, 1.051 50%, 1.047 52.5%, 1.042 55%, 1.036 57.5%, 1.03 60%, 1.024 62.5%, 1.019 65%, 1.014 67.5%, 1.01 70%, 1.007 72.5%, 1.004 75%, 1.002 77.5%, 1 80%, 0.999 82.5%, 1); }
+        .hs-bar {
+            position: absolute;
+            top: 50%;
+            height: 2.75rem;
+            margin-top: -1.375rem;
+            left: var(--hs-left, 18rem);
+            right: var(--hs-right, 18rem);
+            visibility: hidden;
+            transition: visibility 0s linear 0.24s;
+        }
+        .search-open .hs-bar { visibility: visible; transition: visibility 0s; }
+        .hs-field {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 2.75rem;
+            opacity: 0;
+            overflow: hidden;
+            transition: width 0.22s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.16s ease-in 0.06s;
+        }
+        .search-open .hs-field {
+            width: 100%;
+            opacity: 1;
+            transition: width 0.44s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.12s ease-out;
+        }
+        @supports (transition-timing-function: linear(0, 1)) {
+            .search-open .hs-field { transition-timing-function: var(--hs-spring), ease-out; }
+        }
+        [data-nav-links] { transition: opacity 0.2s ease 0.12s; }
+        .search-open [data-nav-links] { opacity: 0; transition: opacity 0.16s ease; }
+        @keyframes hs-pop {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: none; }
+        }
+        [data-search-popup]:not([hidden]) { animation: hs-pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .hs-scrim {
+            position: fixed;
+            inset: 0;
+            z-index: 45;
+            background-color: rgba(0, 30, 64, 0.42);
+            -webkit-backdrop-filter: blur(6px) saturate(0.85);
+            backdrop-filter: blur(6px) saturate(0.85);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+        }
+        .search-open .hs-scrim { opacity: 1; visibility: visible; transition: opacity 0.28s ease, visibility 0s; }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .hs-scrim { background-color: rgba(0, 30, 64, 0.82); }
+        }
+        @media (prefers-reduced-transparency: reduce) {
+            .hs-scrim { background-color: rgba(0, 30, 64, 0.82); -webkit-backdrop-filter: none; backdrop-filter: none; }
+        }
     </style>
 
     <!-- ABS Digital Components -->
