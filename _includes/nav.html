@@ -12,10 +12,10 @@
             <div class="flex items-center min-h-[72px] py-3 gap-3 sm:gap-6">
                 <a href="{{ '/' | relative_url }}" class="shrink-0 inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-abs-blue-dark rounded-sm" aria-label="ABS &amp; Affiliated Companies Training home">
                     <!-- ABS Training wordmark (white on transparent, 1950 x 376); the link names it, so the image alt is empty -->
-                    <picture><source type="image/webp" srcset="{{ '/assets/abs-training-logo-white-480.webp' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.webp' | relative_url }} 720w" sizes="(min-width: 1024px) 249px, (min-width: 640px) 208px, 187px"><img src="{{ '/assets/abs-training-logo-white-480.png' | relative_url }}" srcset="{{ '/assets/abs-training-logo-white-480.png' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.png' | relative_url }} 720w" sizes="(min-width: 1024px) 249px, (min-width: 640px) 208px, 187px" alt="" width="1950" height="376" class="h-9 sm:h-10 lg:h-12 w-auto"></picture>
+                    <picture><source type="image/webp" srcset="{{ '/assets/abs-training-logo-white-480.webp' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.webp' | relative_url }} 720w" sizes="(min-width: 1280px) 249px, (min-width: 640px) 208px, 187px"><img src="{{ '/assets/abs-training-logo-white-480.png' | relative_url }}" srcset="{{ '/assets/abs-training-logo-white-480.png' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.png' | relative_url }} 720w" sizes="(min-width: 1280px) 249px, (min-width: 640px) 208px, 187px" alt="" width="1950" height="376" class="h-9 sm:h-10 xl:h-12 w-auto"></picture>
                 </a>
 
-                <div class="hidden lg:flex ml-auto items-center gap-7 text-xs font-bold uppercase tracking-wider text-white/85">
+                <div class="hidden lg:flex ml-auto items-center gap-5 xl:gap-7 text-xs font-bold uppercase tracking-wider text-white/85">
                     <a href="/#industries-title" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Industries</a>
                     <a href="{{ '/courses/' | relative_url }}"{% if nav_courses_current %} aria-current="{{ nav_courses_current }}"{% endif %} class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">Courses</a>
                     <a href="/#why-title" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Why ABS</a>
@@ -24,6 +24,11 @@
 
                 <!-- Below 640px the wide wordmark, Log in and menu button don't fit side by side, so Log in moves into the phone menu -->
                 <div class="shrink-0 ml-auto lg:ml-0 flex items-center gap-3">
+                    <!-- Desktop: opens the search row below the bar. Phones and tablets have the search box in the menu. -->
+                    <button type="button" data-search-toggle aria-expanded="false" aria-controls="header-search-panel" class="hidden lg:inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-full text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                        <span class="material-symbols-outlined text-[24px]" aria-hidden="true" data-search-toggle-icon>search</span>
+                        <span class="sr-only">Search courses</span>
+                    </button>
                     <a href="{{ '/courses/' | relative_url }}"{% if nav_courses_current %} aria-current="{{ nav_courses_current }}"{% endif %} class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white/90 hover:text-white px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">
                         Course Catalog
                     </a>
@@ -38,8 +43,18 @@
             </div>
         </div>
 
+        <!-- Desktop search row, opened by the search button -->
+        <div id="header-search-panel" class="hidden lg:block border-t border-white/10" hidden>
+            <div class="container mx-auto px-6 lg:px-8 py-4">
+                {% include header-search-form.html id="header-search" %}
+            </div>
+        </div>
+
         <!-- Phone and tablet menu: the inline links above need the full desktop width (lg, 1024px) -->
         <div id="mobile-menu" class="lg:hidden border-t border-white/10" hidden>
+            <div class="container mx-auto px-6 pt-4 pb-1">
+                {% include header-search-form.html id="menu-search" %}
+            </div>
             <ul class="container mx-auto px-6 py-2 text-sm font-bold uppercase tracking-wider text-white">
                 <li><a href="/#industries-title" class="block py-3 hover:text-abs-yellow transition-colors focus-visible:outline-none focus-visible:underline">Industries</a></li>
                 <li><a href="{{ '/courses/' | relative_url }}"{% if nav_courses_current %} aria-current="{{ nav_courses_current }}"{% endif %} class="block py-3 hover:text-abs-yellow transition-colors focus-visible:outline-none focus-visible:underline aria-[current]:underline aria-[current]:underline-offset-4">Courses</a></li>
@@ -50,6 +65,7 @@
             </ul>
         </div>
     </nav>
+    <script src="{{ '/assets/js/header-search.js' | relative_url }}" defer></script>
 
     <script>
     (function () {

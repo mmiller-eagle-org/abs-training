@@ -1,0 +1,16 @@
+---
+layout: null
+permalink: /assets/data/search.json
+sitemap: false
+---
+{%- comment -%}
+  Course data for the header search (assets/js/header-search.js), loaded the first time a visitor uses the search box.
+  courses: every course page (the same list the Course Catalog uses, _includes/site-courses-list.html).
+  featured: _data/featured.yml, shown as Popular Courses before anything is typed.
+  industries: _data/industries.yml ids and labels, so "marine" or "offshore" finds the courses in that industry.
+  The live portal feed is merged in by assets/js/course-catalog.js, so new portal courses appear before the next sync.
+{%- endcomment -%}
+{"featured": {{ site.data.featured | jsonify }},
+"industries": [{% for industry in site.data.industries.industries %}{"id": {{ industry.id | jsonify }}, "label": {{ industry.label | jsonify }}}{% unless forloop.last %}, {% endunless %}{% endfor %}],
+"courses": {% include site-courses-list.html %}
+}
