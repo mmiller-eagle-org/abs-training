@@ -113,7 +113,18 @@ with sync_playwright() as p:
         if not SRC.startswith("http"): ctx.route(B + "/**", serve)
         pg = ctx.new_page()
         for path, blocks in PAGES.items():
-            pg.goto((SRC if SRC.startswith("http") else B) + path)
+            # Fonts and the Tailwind CDN can be slow on CI runners: wait for the page itself, retrying once
+            for attempt in (1, 2):
+                try:
+                    pg.goto((SRC if SRC.startswith("http") else B) + path, wait_until="domcontentloaded", timeout=60000)
+                    pg.wait_for_function("window.tailwind && document.querySelector('main .container') && getComputedStyle(document.querySelector('main .container')).marginLeft !== ''", timeout=60000)
+                    try:
+                        pg.wait_for_load_state("load", timeout=30000)
+                    except Exception:
+                        pass  # a slow font or image is fine; layout is measured after the wait below
+                    break
+                except Exception:
+                    if attempt == 2: raise
             if path == "/courses/":
                 pg.wait_for_function("document.querySelector('[data-results] ul')", timeout=20000)
             pg.wait_for_timeout(1800)

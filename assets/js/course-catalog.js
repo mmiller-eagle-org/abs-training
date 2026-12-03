@@ -47,21 +47,29 @@
 
     // Every feed record is listed, matching the portal catalog, except test data: titles starting zzz (zzz_UAT…)
     // or ending in the word TEST (the same rule as is_test in scripts/sync_catalog.py)
+    function isListedTitle(title) {
+        title = String(title || '').trim();
+        return !!title && !/^zzz/i.test(title) && !/\bTEST$/i.test(title);
+    }
+
     function isListed(item) {
-        var title = (item.courseTitle || '').trim();
-        return item.courseId && title && !/^zzz/i.test(title) && !/\bTEST$/i.test(title);
+        return item.courseId && isListedTitle(item.courseTitle);
     }
 
     function viewUrl(id) {
         return VIEW_PATH + '?id=' + encodeURIComponent(id);
     }
 
-    // On-site course pages, written into the page as JSON by _includes/site-courses-json.html
+    // On-site course pages, written into the page as JSON by _includes/site-courses-json.html. Pages without
+    // that JSON (the header search on every page) pass the same list in with useSiteCourses().
+    var suppliedCourses = null;
     function siteCourses() {
         var node = document.getElementById('site-courses');
-        var list = [];
-        try { list = node ? JSON.parse(node.textContent) : []; } catch (e) {}
-        return list.filter(function (c) { return c && c.id && c.title; }).map(function (c) {
+        var list = suppliedCourses || [];
+        if (node) {
+            try { list = JSON.parse(node.textContent); } catch (e) { list = []; }
+        }
+        return list.filter(function (c) { return c && c.id && isListedTitle(c.title); }).map(function (c) {
             return {
                 id: String(c.id), title: c.title, description: c.description || '', tag: c.tag || '',
                 duration: c.duration || '', formats: siteFormats(c.format || ''), formatText: c.format || '',
@@ -140,8 +148,17 @@
         return courses.sort(byTitle);
     }
 
+    // The whole feed, unmerged (the header search caches it for the session)
+    function loadFeed(signal) {
+        return request('', signal);
+    }
+
     function loadAll(signal) {
-        return request('', signal).then(merge);
+        return loadFeed(signal).then(merge);
+    }
+
+    function useSiteCourses(list) {
+        suppliedCourses = Array.isArray(list) ? list : null;
     }
 
     function localOnly() {
@@ -188,6 +205,7 @@
 
     window.absCatalog = {
         formats: FORMATS, formatOrder: FORMAT_ORDER, loadAll: loadAll, localOnly: localOnly, searchIds: searchIds,
-        terms: terms, matchRank: matchRank, cleanQuery: cleanQuery, viewUrl: viewUrl, byTitle: byTitle
+        terms: terms, matchRank: matchRank, cleanQuery: cleanQuery, viewUrl: viewUrl, byTitle: byTitle,
+        loadFeed: loadFeed, merge: merge, useSiteCourses: useSiteCourses, fold: fold, isListedTitle: isListedTitle
     };
 })();
