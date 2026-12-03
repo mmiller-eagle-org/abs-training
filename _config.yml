@@ -45,3 +45,4 @@ exclude:
   - "*.tmp"
   - PROJECT-NOTES.md
   - scripts
+  - tests
