@@ -353,6 +353,11 @@
     }
 
     readUrl();
+    // A search sent from the header search box was already tracked there; don't count it twice
+    try {
+        if (query && sessionStorage.getItem('abs_header_search') === query.toLowerCase()) lastTracked = query.toLowerCase();
+        sessionStorage.removeItem('abs_header_search');
+    } catch (e) {}
     showLoading();
     if (window.location.hash === '#course-search') input.focus();
 
