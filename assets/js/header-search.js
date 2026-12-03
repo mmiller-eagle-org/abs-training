@@ -574,7 +574,12 @@
                 if (barOpen) panelBox.showPopular();
             };
             field.addEventListener('transitionend', grown);
-            popularTimer = setTimeout(grown, 700);
+            // Backup in case transitionend doesn't arrive: wait for the field's own animations (which follow any slowed
+            // or skipped animation), or 1.5 seconds where those can't be read
+            void getComputedStyle(field).clipPath;
+            var anims = field.getAnimations ? field.getAnimations().filter(function (a) { return a.transitionProperty === 'clip-path'; }) : null;
+            if (anims && anims.length) Promise.all(anims.map(function (a) { return a.finished; })).then(function () { grown(); }, function () {});
+            else popularTimer = setTimeout(grown, anims ? 0 : 1500);
         } else {
             panelBox.close();
             panel.classList.remove('is-growing');
