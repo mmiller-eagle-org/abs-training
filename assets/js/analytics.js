@@ -16,8 +16,9 @@
 //   register_interest_click  Register interest (no classes)   course_id, course_name, offering_id
 //   contact_click            any mailto: link                 link_url
 //   generate_lead            Contact Us form sent successfully   form_name, course_name (sent by assets/js/contact-form.js)
-//   outbound_click           link to the portal or another site   link_name, link_url
-// Every click event also carries link_location (header, footer, or the heading id of its section or aside).
+//   outbound_click           link to the portal or another site   link_name, link_url (the universal bar above the header
+//                            sends link_name abs, abs_group or abs_wavesight from its data-link-name, link_location "universal_nav")
+// Every click event also carries link_location (universal_nav, header, footer, or the heading id of its section or aside).
 // Add ?track_debug=1 to a URL to log events to the browser console.
 (function () {
     window.dataLayer = window.dataLayer || [];
@@ -41,6 +42,7 @@
     }
 
     function linkLocation(a) {
+        if (a.closest('[data-universal-nav]')) return 'universal_nav';
         if (a.closest('[data-offerings]')) return 'upcoming_classes';
         if (a.closest('header')) return 'header';
         if (a.closest('footer')) return 'footer';
@@ -93,7 +95,7 @@
         }
 
         if (a.hostname && a.hostname !== window.location.hostname) {
-            track('outbound_click', { link_name: linkName(a.href), link_url: a.href, link_location: where });
+            track('outbound_click', { link_name: a.getAttribute('data-link-name') || linkName(a.href), link_url: a.href, link_location: where });
         }
     }, true);
 

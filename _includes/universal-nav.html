@@ -1,0 +1,29 @@
+{%- comment -%}
+  Universal navigation bar: the ABS family of sites, like the bar on abswavesight.com. ABS and ABS Wavesight are separate
+  companies; ABS Training is part of ABS Group, so the two sit together in one capsule ("ABS Group › ABS Training").
+  ABS Training is this site: bold with the ABS red underline and aria-current. The other sites open in a new tab (as on
+  Wavesight's bar). Placed in _layouts/default.html above the header from 640px up (right-aligned to the Log In button's
+  right edge; the strip is ABS navy #001E40 darkened 25%, #001630); on smaller phones, where the four names don't fit on one line, it is at the top of the menu instead
+  (include.menu, in _includes/nav.html). Clicks are tracked as outbound_click with link_location "universal_nav".
+{%- endcomment -%}
+{%- assign un_link = "inline-flex min-h-[28px] items-center whitespace-nowrap border-y-2 border-transparent text-xs tracking-[0.02em] text-white hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-abs-blue-dark rounded-sm" -%}
+{%- assign un_sep = "h-3.5 w-px shrink-0 bg-white/45" -%}
+{%- assign un_new_tab = '<span class="sr-only"> (opens in a new tab)</span>' -%}
+<nav aria-label="ABS family of sites" data-universal-nav class="{% if include.menu %}sm:hidden border-b border-white/10{% else %}hidden sm:block bg-[#001630] border-b border-white/10{% endif %}">
+    <div class="{% if include.menu %}container mx-auto px-6 py-3{% else %}container mx-auto px-6 lg:px-8{% endif %}">
+        <ul class="flex {% if include.menu %}flex-wrap items-center gap-x-4 gap-y-2{% else %}min-h-[36px] items-center justify-end gap-x-4{% endif %}" role="list">
+            <li><a href="https://www.eagle.org/" target="_blank" rel="noopener noreferrer" data-link-name="abs" class="{{ un_link }}">ABS{{ un_new_tab }}</a></li>
+            <li class="{{ un_sep }}" aria-hidden="true"></li>
+            <!-- ABS Group and its training company, as one unit -->
+            <li>
+                <ul aria-label="ABS Group" role="list" class="flex items-center gap-x-1 rounded-full border border-white/15 bg-white/[0.07] px-3">
+                    <li><a href="https://www.abs-group.com/" target="_blank" rel="noopener noreferrer" data-link-name="abs_group" class="{{ un_link }}">ABS Group{{ un_new_tab }}</a></li>
+                    <li aria-hidden="true" class="inline-flex"><span class="material-symbols-outlined text-[16px] text-white/75">chevron_right</span></li>
+                    <li><a href="{{ '/' | relative_url }}" aria-current="true" class="{{ un_link }} font-bold !border-b-abs-red hover:no-underline">ABS Training</a></li>
+                </ul>
+            </li>
+            <li class="{{ un_sep }}" aria-hidden="true"></li>
+            <li><a href="https://www.abswavesight.com/" target="_blank" rel="noopener noreferrer" data-link-name="abs_wavesight" class="{{ un_link }}">ABS Wavesight{{ un_new_tab }}</a></li>
+        </ul>
+    </div>
+</nav>

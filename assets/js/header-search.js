@@ -529,7 +529,7 @@
     }
 
     function behind() {
-        return [document.getElementById('main'), document.querySelector('body > footer'), document.getElementById('consent-banner'),
+        return [document.querySelector('body > [data-universal-nav]'), document.getElementById('main'), document.querySelector('body > footer'), document.getElementById('consent-banner'),
             document.querySelector('a[href="#main"]'), links].filter(Boolean);
     }
 
