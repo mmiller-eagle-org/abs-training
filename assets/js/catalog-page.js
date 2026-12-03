@@ -60,7 +60,7 @@
         var params = new URLSearchParams(window.location.search);
         query = (params.get('q') || '').slice(0, MAX_QUERY).trim();
         var f = params.get('format') || '';
-        format = cat.formats[f] ? f : '';
+        format = cat.formatId(f);
         var i = params.get('industry') || '';
         industry = industries[i] ? i : '';
         input.value = query;
@@ -204,6 +204,17 @@
 
     function render(announceDelay) {
         if (!courses) return;
+        // Formats marked "when-used" in _data/formats.yml are offered only while some course has them; a link to an
+        // unused one (such as an old ?format=online) shows all formats instead of an empty list
+        Array.prototype.forEach.call(filter.querySelectorAll('[data-format-show="when-used"]'), function (option) {
+            var id = option.getAttribute('data-format-option');
+            option.hidden = !courses.some(function (c) { return c.formats.indexOf(id) !== -1; });
+            if (option.hidden && format === id) {
+                format = '';
+                filter.querySelector('input[value=""]').checked = true;
+                writeUrl();
+            }
+        });
         var found = matches();
         function inIndustry(m) { return !industry || m.course.industries.indexOf(industry) !== -1; }
         function inFormat(m) { return !format || m.course.formats.indexOf(format) !== -1; }

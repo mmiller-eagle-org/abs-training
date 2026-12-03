@@ -10,33 +10,45 @@
     // A stalled feed would otherwise leave "Loading courses…" on screen forever
     var TIMEOUT_MS = 10000;
 
-    var FORMATS = {
-        virtual: { label: 'Virtual Class', icon: 'laptop_windows' },
-        classroom: { label: 'Classroom', icon: 'groups' },
-        online: { label: 'Self-Paced Online', icon: 'play_circle' },
-        bundle: { label: 'Online Bundle', icon: 'library_books' }
-    };
-    var FORMAT_ORDER = ['virtual', 'classroom', 'online', 'bundle'];
+    // Formats, their labels and icons come from _data/formats.yml (window.absFormats, set in _includes/head.html)
+    var SETTINGS = window.absFormats || { formats: [
+        { id: 'virtual', label: 'Virtual Class', icon: 'laptop_windows', show: 'always' },
+        { id: 'classroom', label: 'Classroom', icon: 'groups', show: 'always' },
+        { id: 'path', label: 'Learning Path', icon: 'route', show: 'always' },
+        { id: 'elearning', label: 'eLearning', icon: 'play_circle', show: 'when-used' }
+    ], aliases: { online: 'elearning', bundle: 'path' } };
+    var FORMATS = {};
+    var FORMAT_ORDER = [];
+    SETTINGS.formats.forEach(function (f) { FORMATS[f.id] = f; FORMAT_ORDER.push(f.id); });
+    var ALIASES = SETTINGS.aliases || {};
     // Card photo for courses without their own (portal photos are copied to assets/images/courses/ by the sync)
     var DEFAULT_IMAGE = '/assets/images/course-default.jpg';
 
-    // offeringType S = self-paced online, H = channel (a bundle of online courses)
+    // offeringType LP = learning path ("Learning Pathway"), H = channel (an older bundle of courses, also a path),
+    // S = self-paced online (eLearning)
     function feedFormat(item) {
         var type = item.contentType || '';
-        if (item.offeringType === 'H' || /channel/i.test(type)) return 'bundle';
-        if (item.offeringType === 'S' || /online/i.test(type)) return 'online';
+        if (item.offeringType === 'LP' || item.offeringType === 'H' || /learning\s*path|channel/i.test(type)) return 'path';
+        if (item.offeringType === 'S' || /online|e-?learning|self-paced/i.test(type)) return 'elearning';
         if (/classroom/i.test(type)) return 'classroom';
         return 'virtual';
     }
 
-    // Course pages state their format in words, such as "Classroom and Virtual Class" or "Online Bundle"
+    // Course pages state their format in words (the labels in _data/formats.yml), such as "Classroom and Virtual Class"
     function siteFormats(text) {
-        if (/bundle/i.test(text)) return ['bundle'];
+        var has = function (id) { return FORMATS[id] && text.toLowerCase().indexOf(FORMATS[id].label.toLowerCase()) !== -1; };
+        if (has('path') || /bundle/i.test(text)) return ['path'];
+        if (has('elearning') || /self-paced|online/i.test(text)) return ['elearning'];
         var list = [];
-        if (/virtual/i.test(text)) list.push('virtual');
-        if (/classroom/i.test(text)) list.push('classroom');
-        if (/self-paced|online/i.test(text)) list.push('online');
+        if (has('virtual')) list.push('virtual');
+        if (has('classroom')) list.push('classroom');
         return list.length ? list : ['virtual'];
+    }
+
+    // A ?format= value, including old ones (online, bundle), as a format id, or '' if unknown
+    function formatId(value) {
+        value = ALIASES[value] || value;
+        return FORMATS[value] ? value : '';
     }
 
     // Most feed records have no description; placeholders such as "This course is about..." are left out
@@ -46,7 +58,8 @@
     }
 
     // Every feed record is listed, matching the portal catalog, except test data: titles starting zzz (zzz_UAT…)
-    // or ending in the word TEST (the same rule as is_test in scripts/sync_catalog.py)
+    // or ending in the word TEST (the same rule as is_test in scripts/sync_catalog.py). A test course listed in
+    // _data/shown_test_courses.yml gets a course page from the sync, and course pages are always listed.
     function isListedTitle(title) {
         title = String(title || '').trim();
         return !!title && !/^zzz/i.test(title) && !/\bTEST$/i.test(title);
@@ -69,7 +82,7 @@
         if (node) {
             try { list = JSON.parse(node.textContent); } catch (e) { list = []; }
         }
-        return list.filter(function (c) { return c && c.id && isListedTitle(c.title); }).map(function (c) {
+        return list.filter(function (c) { return c && c.id && c.title; }).map(function (c) {
             return {
                 id: String(c.id), title: c.title, description: c.description || '', tag: c.tag || '',
                 duration: c.duration || '', formats: siteFormats(c.format || ''), formatText: c.format || '',
@@ -134,9 +147,9 @@
         var byId = {};
         courses.forEach(function (c) { byId[c.id] = c; });
         feedItems.forEach(function (item) {
-            if (!isListed(item)) return;
             var id = String(item.courseId);
             var known = byId[id];
+            if (!known && !isListed(item)) return;
             if (known) {
                 known.inFeed = true;
                 known.detailsUrl = item.courseDetailsURL || '';
@@ -204,7 +217,7 @@
     }
 
     window.absCatalog = {
-        formats: FORMATS, formatOrder: FORMAT_ORDER, loadAll: loadAll, localOnly: localOnly, searchIds: searchIds,
+        formats: FORMATS, formatOrder: FORMAT_ORDER, formatId: formatId, loadAll: loadAll, localOnly: localOnly, searchIds: searchIds,
         terms: terms, matchRank: matchRank, cleanQuery: cleanQuery, viewUrl: viewUrl, byTitle: byTitle,
         loadFeed: loadFeed, merge: merge, useSiteCourses: useSiteCourses, fold: fold, isListedTitle: isListedTitle
     };

@@ -54,6 +54,9 @@ SEARCH_URL = (PORTAL + '/learn-generic/v1/widgets/LMT_BROWSE_SEARCH_PARAMETER_JS
               '&in_mimeHeader=application/json&in_param5=&in_widget_start={start}')
 OFFERING_URL = (PORTAL + '/lmt/!clmsCatalogDetails.prMain?site=abs&in_region=gl&in_language_identifier=en-us'
                 '&in_offeringId={oid}')
+# A learning path's public page on the portal (the link CatalogOut gives as courseDetailsURL)
+LEARNING_PATH_URL = (PORTAL + '/lmt/clmsLearningPathDetails.prMain?site=abs&in_region=gl&in_learningPathId={cid}'
+                     '&in_language_identifier=en')
 OFFERINGS_FEED = (PORTAL + '/ws/report/out/abs/CatalogObjectOfferingsOut?offset=1&limit=50&date_from=%25'
                   '&available_only=Y&content_object_id={cid}&p_region=gl&location=%25&offering_language=%25')
 USER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
@@ -202,6 +205,97 @@ class TextExtractor(HTMLParser):
         self.flush()
 
 
+class RichExtractor(HTMLParser):
+    """Like TextExtractor, but also keeps links: each paragraph or list item comes back as
+    (plain text, safe HTML, whether the whole paragraph is a link). Only http(s), mailto and tel links are kept
+    (portal-relative links are made absolute); everything else, and all other markup, becomes plain escaped text."""
+
+    BLOCKS = TextExtractor.BLOCKS
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.paragraphs, self.items, self.in_li = [], [], 0
+        self.text, self.html, self.link, self.link_text = [], [], None, []
+
+    def flush(self):
+        if self.link is not None:
+            self.close_link()
+        text = clean(''.join(self.text))
+        markup = re.sub(r'\s+', ' ', ''.join(self.html)).strip()
+        only_link = bool(text) and markup.startswith('<a ') and markup.endswith('</a>') and markup.count('<a ') == 1
+        self.text, self.html = [], []
+        if text:
+            (self.items if self.in_li else self.paragraphs).append((text, markup, only_link))
+
+    def open_link(self, href):
+        href = html.unescape(href or '').strip()
+        if href and not re.match(r'^[a-z][a-z0-9+.-]*:', href, re.I):
+            href = urllib.parse.urljoin(PORTAL + '/lmt/', href)
+        scheme = urllib.parse.urlsplit(href).scheme.lower()
+        self.link = href if scheme in ('http', 'https', 'mailto', 'tel') else ''
+        self.link_text = []
+
+    def close_link(self):
+        href, inner = self.link, ''.join(self.link_text)
+        self.link, self.link_text = None, []
+        if not clean(inner):
+            self.html.append(inner)
+            return
+        if not href:
+            self.html.append(inner)
+            return
+        attrs = ' href="%s"' % html.escape(href, quote=True)
+        note = ''
+        external = urllib.parse.urlsplit(href).scheme in ('http', 'https') and urllib.parse.urlsplit(href).hostname not in ('abs-training.com', 'www.abs-training.com')
+        if external:
+            attrs += ' target="_blank" rel="noopener noreferrer"'
+            note = '<span class="sr-only"> (opens in a new tab)</span>'
+        self.html.append('<a%s>%s%s</a>' % (attrs, inner.strip(), note))
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'li':
+            self.flush()
+            self.in_li += 1
+        elif tag in self.BLOCKS:
+            self.flush()
+        elif tag == 'a':
+            if self.link is not None:
+                self.close_link()
+            self.open_link(dict(attrs).get('href'))
+
+    def handle_endtag(self, tag):
+        if tag == 'li':
+            self.flush()
+            self.in_li = max(0, self.in_li - 1)
+        elif tag in self.BLOCKS:
+            self.flush()
+        elif tag == 'a' and self.link is not None:
+            self.close_link()
+
+    def handle_data(self, data):
+        self.text.append(data)
+        piece = html.escape(clean_inline(data), quote=False)
+        (self.link_text if self.link is not None else self.html).append(piece)
+
+    def close(self):
+        super().close()
+        self.flush()
+
+
+def clean_inline(text):
+    """clean() for a piece of a paragraph: same character fixes, but spaces at the ends are kept (collapsed)."""
+    text = (text or '').replace('\u00a0', ' ').replace('\ufffd', '')
+    text = re.sub(r'[\u200b\u200e\u200f\ufeff]', '', text)
+    return re.sub(r'\s+', ' ', text)
+
+
+def fragment_rich(fragment):
+    parser = RichExtractor()
+    parser.feed(fragment or '')
+    parser.close()
+    return parser.paragraphs
+
+
 def clean(text):
     text = html.unescape(text or '').replace('\u00a0', ' ').replace('\ufffd', '')
     text = re.sub(r'[\u200b\u200e\u200f\ufeff]', '', text)
@@ -335,21 +429,49 @@ def pick_tag(title, skills, categories):
     return DEFAULT_TAG
 
 
+def format_labels():
+    """Format id -> label from _data/formats.yml (a simple list of "- id:" blocks with "label:" lines)."""
+    labels = {'virtual': 'Virtual Class', 'classroom': 'Classroom', 'path': 'Learning Path', 'elearning': 'eLearning'}
+    path = os.path.join(ROOT, '_data', 'formats.yml')
+    if os.path.exists(path):
+        current = None
+        for line in open(path, encoding='utf-8'):
+            m = re.match(r'^\s*-\s*id:\s*["\']?([\w-]+)', line)
+            if m:
+                current = m.group(1)
+                continue
+            m = re.match(r'^\s*label:\s*["\']?(.*?)["\']?\s*$', line)
+            if m and current:
+                labels[current] = m.group(1)
+    return labels
+
+
+FORMAT_LABELS = format_labels()
+
+
+def is_learning_path(pictogram, label):
+    """Seertech marks learning paths with the learning-path pictogram ("Learning Path"); the older channel bundles too."""
+    return pictogram in ('learning-path', 'channel') or bool(re.search(r'learning\s*path|channel', label, re.I))
+
+
 def format_of(pictogram, label, offering_types):
-    if pictogram == 'channel' or re.search(r'channel', label, re.I):
-        return 'Online Bundle'
-    if pictogram in ('self-paced', 'assessment') or re.search(r'^online', label, re.I):
-        return 'Self-Paced Online'
+    """The course's format label (_data/formats.yml): Virtual Class, Classroom, Classroom and Virtual Class (offered
+    both ways), Learning Path, or eLearning (self-paced; none on the portal since December 2026)."""
+    L = FORMAT_LABELS
+    if is_learning_path(pictogram, label):
+        return L['path']
+    if pictogram in ('self-paced', 'assessment') or re.search(r'^online|e-?learning|self-paced', label, re.I):
+        return L['elearning']
     kinds = set(offering_types)
     if pictogram == 'classroom' or re.search(r'classroom', label, re.I):
         kinds.add('C')
     if pictogram == 'virtual' and not kinds:
         kinds.add('W')
     if 'C' in kinds and 'W' in kinds:
-        return 'Classroom and Virtual Class'
+        return '%s and %s' % (L['classroom'], L['virtual'])
     if 'C' in kinds:
-        return 'Classroom'
-    return 'Virtual Class'
+        return L['classroom']
+    return L['virtual']
 
 
 def slugify(title):
@@ -370,6 +492,14 @@ def fetch_course(portal, result):
     if 'Error Message' in page[:3000] or 'No records found' in page:
         page = ''
     found = sections(page)
+    learning_path = is_learning_path(result.get('pictogram') or '', first(r'class="label--type">(.*?)</span>', ' '.join(
+        x.get('html') or '' for x in result.get('metadata1') or [])))
+    # A learning path's page (clmsLearningPathDetails) keeps its description in its own block, followed by its courses
+    if learning_path and 'Description' not in found:
+        m = re.search(r'learning-path--outline__description.*?<h3[^>]*>.*?Description.*?</h3>\s*<div class="content[^"]*">(.*?)</div>',
+                      page, re.S)
+        if m:
+            found['Description'] = m.group(1)
 
     # Online courses and bundles keep their description on the offering's page
     offering_page = ''
@@ -403,8 +533,15 @@ def fetch_course(portal, result):
     meta3 = ' '.join(x.get('html') or '' for x in result.get('metadata3') or [])
     label = first(r'class="label--type">(.*?)</span>', meta1)
     duration_raw = first(r'class="duration">(.*?)</span>', meta3) or first(r'class="duration">(.*?)</span>', source)
+    if learning_path and not first(r'class="duration">(.*?)</span>', meta3):
+        duration_raw = ''  # the page's durations belong to the courses in the path, not the path
 
-    description, _ = fragment_text(found.pop('Description', ''))
+    # Description paragraphs keep their links (description_html); the card summary skips paragraphs that are only a link
+    # ("Click here to buy..."), so it describes the course
+    rich = fragment_rich(found.pop('Description', ''))
+    description = [p[0] for p in rich]
+    description_html = [p[1] for p in rich] if any('<a ' in p[1] for p in rich) else []
+    summary_source = [p[0] for p in rich if not p[2]] or description
     if not description:
         short = clean(re.sub(r'<[^>]+>', ' ', result.get('short_description') or ''))
         description = [short] if len(short) >= 40 and not short.endswith('...') else []
@@ -428,8 +565,9 @@ def fetch_course(portal, result):
         'format': format_of(result.get('pictogram') or '', label, offering_types),
         'duration': duration_text(duration_raw),
         'tag': pick_tag(title, skills, categories),
-        'summary': summary_of(description),
+        'summary': summary_of(summary_source),
         'description': description,
+        'description_html': description_html,
         'objectives': objectives,
         'audience': audience,
         'prerequisites': prerequisites_p + prerequisites_i,
@@ -439,7 +577,8 @@ def fetch_course(portal, result):
         'market_sectors': market_sectors,
         'price': first(r'class="cost">(.*?)</span>', meta1),
         'image': urllib.parse.urljoin(PORTAL, html.unescape(image)) if image else '',
-        'portal_url': OFFERING_URL.format(oid=oid) if result.get('pictogram') in ('self-paced', 'assessment', 'channel') else '',
+        'portal_url': LEARNING_PATH_URL.format(cid=cid) if learning_path
+        else OFFERING_URL.format(oid=oid) if result.get('pictogram') in ('self-paced', 'assessment') else '',
     }
 
 
@@ -585,8 +724,9 @@ def page_text(course):
     if course.get('image_file'):
         lines.append('image: ' + q(course['image_file']))
     lines.append('---')
-    # Plain paragraphs, escaped, inside {% raw %} so portal text can never run as Markdown or Liquid
-    body = [html.escape(p, quote=False) for p in course['description']]
+    # Paragraphs inside {% raw %} so portal text can never run as Markdown or Liquid: escaped plain text, or, when the
+    # portal description has links, the safe HTML from RichExtractor (escaped text plus checked links only)
+    body = course.get('description_html') or [html.escape(p, quote=False) for p in course['description']]
     if body:
         lines.append('{% raw %}')
         lines.extend('<p>' + p + '</p>' for p in body)
@@ -631,7 +771,10 @@ def main():
     portal.start()
     results, total = portal.search_results()
     print('Portal lists %d courses (reported total %d)' % (len(results), total))
-    results = [r for r in results if not is_test(r.get('name'))]
+    shown = shown_test_courses()
+    results = [r for r in results if not is_test(r.get('name')) or str(r.get('cid')) in shown]
+    for cid in sorted(shown):
+        print('Showing test course %s (_data/shown_test_courses.yml)' % cid)
 
     floor = max(MIN_COURSES, int(len(previous) * MIN_SHARE_OF_PREVIOUS))
     if len(results) < floor:
@@ -672,6 +815,19 @@ def main():
     sync_images(portal, courses, previous)
     write_all(courses)
     return 0
+
+
+def shown_test_courses():
+    """Course IDs listed in _data/shown_test_courses.yml: test courses to show anyway."""
+    path = os.path.join(ROOT, '_data', 'shown_test_courses.yml')
+    if not os.path.exists(path):
+        return set()
+    ids = set()
+    for line in open(path, encoding='utf-8'):
+        m = re.match(r'^\s*-\s*["\']?(\d+)', line)
+        if m:
+            ids.add(m.group(1))
+    return ids
 
 
 def is_test(title):
