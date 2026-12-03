@@ -430,7 +430,7 @@
                 }
                 if (!options.length) return;
                 if (key === 'ArrowDown') setActive(active + 1 < options.length ? active + 1 : 0);
-                else setActive(active <= 0 ? (active === 0 ? -1 : options.length - 1) : active - 1);
+                else setActive(active <= 0 ? options.length - 1 : active - 1);
             } else if ((key === 'Home' || key === 'End') && isOpen() && active >= 0) {
                 e.preventDefault();
                 setActive(key === 'Home' ? 0 : options.length - 1);
