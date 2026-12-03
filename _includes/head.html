@@ -137,7 +137,8 @@
         }
         /* Header search (desktop, _includes/nav.html). The field is one white pill, always its final size: clip-path reveals
            it from the search button leftward (so nothing is laid out again: no layout shift), then the whole pill stretches
-           about 2% further left and springs back (hs-stretch), so it reads as one elastic object with no second shape.
+           about 0.6% further left and settles back (hs-stretch, a barely perceptible soft settle, not a bounce), so it reads as one
+           object with no second shape. Opening is a smooth 0.32s ease-out (no overshoot in the reveal itself).
            Closing is a quicker, softer reverse. Suggestions appear only once the field has grown (.is-growing, set by
            assets/js/header-search.js). The page below blurs and dims. Visitors who ask for less motion get the end states at
            once (the reduced-motion rule above); those who ask for less transparency get a solid scrim. */
@@ -164,13 +165,12 @@
             opacity: 1;
             /* -6px leaves room for the 4px focus ring */
             clip-path: inset(-6px round 9999px);
-            transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease-out;
-            animation: hs-stretch 0.62s linear;
+            transition: clip-path 0.32s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.12s ease-out;
+            animation: hs-stretch 0.36s linear;
         }
         @keyframes hs-stretch {
-            0%, 42% { transform: scaleX(1); animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
-            62% { transform: scaleX(1.022); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
-            80% { transform: scaleX(0.996); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+            0%, 50% { transform: scaleX(1); animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
+            75% { transform: scaleX(1.006); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
             100% { transform: scaleX(1); }
         }
         .hs-bar.is-growing [data-search-popup] { visibility: hidden; }
@@ -185,20 +185,20 @@
         .search-open .hs-go {
             clip-path: inset(0 round 9999px);
             background-color: #DA1F33;
-            transition: clip-path 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, background-color 0.14s ease;
+            transition: clip-path 0.32s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.14s ease;
         }
         .search-open .hs-go:hover { background-color: #B51227; }
         .hs-go-label { opacity: 0; transition: opacity 0.12s ease; }
-        .search-open .hs-go-label { opacity: 1; transition: opacity 0.2s ease 0.14s; }
+        .search-open .hs-go-label { opacity: 1; transition: opacity 0.18s ease 0.1s; }
         .search-open [data-search-toggle] { visibility: hidden; }
         [data-nav-links] { transition: opacity 0.2s ease 0.12s; }
         .search-open [data-nav-links] { opacity: 0; transition: opacity 0.16s ease; }
         @keyframes hs-pop {
-            from { opacity: 0; transform: translateY(-6px); }
+            from { opacity: 0; transform: translateY(-4px); }
             to { opacity: 1; transform: none; }
         }
         .hs-bar:not(.is-growing) [data-search-popup]:not([hidden]),
-        [data-menu-search] [data-search-popup]:not([hidden]) { animation: hs-pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        [data-menu-search] [data-search-popup]:not([hidden]) { animation: hs-pop 0.18s cubic-bezier(0.25, 1, 0.5, 1); }
         .hs-scrim {
             position: fixed;
             inset: 0;
