@@ -71,7 +71,10 @@ with sync_playwright() as p:
         ctx = br.new_context(viewport={"width": w, "height": 600}, user_agent=UA, device_scale_factor=1)
         ctx.add_init_script("localStorage.setItem('abs_consent_v1', JSON.stringify({analytics:false, ads:false, ts:Date.now()}));")
         ctx.route(B + "/**", serve); ctx.route("**/googletagmanager.com/**", lambda r: r.abort()); ctx.set_default_navigation_timeout(90000)
-        pg = ctx.new_page(); pg.goto(B + "/"); pg.wait_for_timeout(1500)
+        pg = ctx.new_page(); pg.goto(B + "/")
+        # Tailwind (CDN) must have styled the nav (z-50, above the scrim) before the search is used
+        pg.wait_for_function("window.tailwind && getComputedStyle(document.querySelector('nav[aria-label=\"Primary navigation\"]')).zIndex === '50'", timeout=60000)
+        pg.wait_for_timeout(1500)
         cdp = ctx.new_cdp_session(pg); cdp.send("Animation.enable")
         # final geometry
         pg.click('[data-search-toggle]'); pg.wait_for_timeout(1200); g = pg.evaluate(GEOM); pg.click('[data-search-close]' if pg.locator('[data-search-close]').count() else '[data-search-toggle]'); pg.wait_for_timeout(800)
