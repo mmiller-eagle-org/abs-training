@@ -69,7 +69,8 @@ layout: default
                 <section aria-labelledby="about-title">
                     <span class="block w-12 h-1 accent-bar mb-4"></span>
                     <h2 id="about-title" class="text-2xl text-abs-blue uppercase tracking-tight mb-4"><span class="font-light">About this</span> <span class="font-extrabold">Course</span></h2>
-                    <div class="font-serif text-gray-700 leading-relaxed space-y-4">
+                    <!-- Links in a portal description (kept by the sync) are bold ABS blue and underlined, with a focus ring -->
+                    <div class="font-serif text-gray-700 leading-relaxed space-y-4 [&_a]:font-bold [&_a]:text-abs-blue [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-abs-blue-mid [&_a:focus-visible]:rounded-sm [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-abs-blue [&_a:focus-visible]:ring-offset-2">
                         {%- assign about_text = content | strip_html | strip -%}
                         {% if about_text != "" %}
                         {{ content }}
