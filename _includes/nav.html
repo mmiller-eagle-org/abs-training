@@ -14,8 +14,9 @@
                     <!-- ABS Training wordmark (white on transparent, 1950 x 376); the link names it, so the image alt is empty.
                          The PNG has 45px of transparent padding each side (45/1950 of its width: 4.79px at 40px tall, 5.75px at
                          48px); on desktop the link is pulled left by that much so the visible artwork starts on the content edge.
-                         Change it with the logo height. The logo is 40px tall at 1024-1279px so the search button fits. -->
-                    <picture><source type="image/webp" srcset="{{ '/assets/abs-training-logo-white-480.webp' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.webp' | relative_url }} 720w" sizes="(min-width: 1280px) 249px, (min-width: 640px) 208px, 187px"><img src="{{ '/assets/abs-training-logo-white-480.png' | relative_url }}" srcset="{{ '/assets/abs-training-logo-white-480.png' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.png' | relative_url }} 720w" sizes="(min-width: 1280px) 249px, (min-width: 640px) 208px, 187px" alt="" width="1950" height="376" class="h-9 sm:h-10 xl:h-12 w-auto"></picture>
+                         Change it with the logo height. The logo is 40px tall at 1024-1279px so the search button fits. Heights are in px,
+                         not rem, so the logo doesn't grow with a larger text size and push the menu button off small screens. -->
+                    <picture><source type="image/webp" srcset="{{ '/assets/abs-training-logo-white-480.webp' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.webp' | relative_url }} 720w" sizes="(min-width: 1280px) 249px, (min-width: 640px) 208px, 187px"><img src="{{ '/assets/abs-training-logo-white-480.png' | relative_url }}" srcset="{{ '/assets/abs-training-logo-white-480.png' | relative_url }} 480w, {{ '/assets/abs-training-logo-white-720.png' | relative_url }} 720w" sizes="(min-width: 1280px) 249px, (min-width: 640px) 208px, 187px" alt="" width="1950" height="376" class="h-[36px] sm:h-[40px] xl:h-[48px] w-auto"></picture>
                 </a>
 
                 <div class="hidden lg:flex ml-auto items-center gap-5 xl:gap-7 text-xs font-bold uppercase tracking-wider text-white/85" data-nav-links>
