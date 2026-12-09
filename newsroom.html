@@ -67,6 +67,8 @@ permalink: /newsroom/
             <noscript>
                 <div class="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-700">Turn on JavaScript to see the latest ABS Training news.</div>
             </noscript>
+            <!-- Announces only a failure; a successful load needs no announcement -->
+            <p role="status" class="sr-only" data-newsroom-status></p>
 
             <!-- Elfsight Blog | ABS Training Newsroom -->
             <script src="https://elfsightcdn.com/platform.js" async></script>
@@ -91,6 +93,7 @@ permalink: /newsroom/
         observer.disconnect();
         loading.hidden = true;
         error.hidden = ok;
+        if (!ok) box.querySelector('[data-newsroom-status]').textContent = 'The news feed didn\u2019t load. Please try again later.';
         if (ok) box.classList.remove('min-h-[640px]');
     }
     var observer = new MutationObserver(function () { if (rendered()) finish(true); });

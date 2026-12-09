@@ -25,7 +25,9 @@
                     <a href="/#industries-title" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Industries</a>
                     <a href="{{ '/courses/' | relative_url }}"{% if nav_courses_current %} aria-current="{{ nav_courses_current }}"{% endif %} class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">Courses</a>
                     <a href="/#why-title" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline">Why ABS</a>
-                    <a href="{{ '/newsroom/' | relative_url }}"{% if nav_newsroom_current %} aria-current="{{ nav_newsroom_current }}"{% endif %} class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">Newsroom</a>
+                    <!-- Newsroom shows in the bar from 1280px; at 1024-1279px the bar has no room for a fifth link (it would push
+                         Log In past the right edge), so it is in the footer there (and in the menu below 1024px) -->
+                    <a href="{{ '/newsroom/' | relative_url }}"{% if nav_newsroom_current %} aria-current="{{ nav_newsroom_current }}"{% endif %} class="hidden xl:inline hover:text-white transition-colors focus-visible:outline-none focus-visible:underline aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">Newsroom</a>
                     <a href="{{ '/contact/' | relative_url }}"{% if nav_contact_current %} aria-current="{{ nav_contact_current }}"{% endif %} class="hover:text-white transition-colors focus-visible:outline-none focus-visible:underline aria-[current]:text-white aria-[current]:underline aria-[current]:underline-offset-4">Contact Us</a>
                 </div>
 
