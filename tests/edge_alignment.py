@@ -73,7 +73,10 @@ JS = """([pad, blocks]) => {
   const fimg = document.querySelector('footer a[aria-label*="home"] img').getBoundingClientRect();
   const login = [...document.querySelectorAll('nav a.btn')].find(vis).getBoundingClientRect();
   const navBlocks = [...document.querySelectorAll('nav[aria-label="Primary navigation"] > div:first-child a, nav[aria-label="Primary navigation"] > div:first-child button')].filter(vis).map(e => e.getBoundingClientRect().right);
+  // The universal bar above the header ends on the same right edge (its last link, ABS Wavesight)
+  const ub = [...document.querySelectorAll('body > [data-universal-nav] a')].filter(vis);
   const rows = [['logo artwork', img.left + img.width * pad, null, 'L'], ['Log In outline', null, login.right, 'R'],
+                ['universal bar right edge', null, ub.length ? ub[ub.length - 1].getBoundingClientRect().right : null, ub.length ? 'R' : 'missing'],
                 ['header right-most item', null, Math.max(...navBlocks), 'R'], ['footer logo artwork', fimg.left + fimg.width * pad, null, 'L']];
   for (const [label, sel, sides] of blocks) {
     const e = [...document.querySelectorAll(sel)].find(vis);

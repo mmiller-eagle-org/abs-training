@@ -79,6 +79,8 @@ with sync_playwright() as p:
         # final geometry
         pg.click('[data-search-toggle]'); pg.wait_for_timeout(1200); g = pg.evaluate(GEOM); pg.click('[data-search-close]' if pg.locator('[data-search-close]').count() else '[data-search-toggle]'); pg.wait_for_timeout(800)
         y_fill, y_ring, y_mid = int(g['top']) + 2, int(g['top']) - 3, int(g['top']) + 8
+        # the header may sit below the universal bar: capture down to the bottom of the main nav
+        bar_bottom = int(pg.evaluate("document.querySelector('nav[aria-label=\"Primary navigation\"]').getBoundingClientRect().bottom"))
         x0, x1 = int(g['logo']) + 1, int(g['toggle']) - 2
         cdp.send("Animation.setPlaybackRate", {"playbackRate": 0.1})
         frames, lefts, bad, popup_early = [], [], [], []
@@ -94,7 +96,7 @@ with sync_playwright() as p:
             # freeze the timeline so the measurements and the screenshot show the same frame
             cdp.send("Animation.setPlaybackRate", {"playbackRate": 0})
             busy = pg.evaluate(BUSY); vis = pg.evaluate(POPUP); outline, painted, opacity = pg.evaluate(OUTLINE)
-            img = Image.open(io.BytesIO(pg.screenshot(clip={"x": 0, "y": 0, "width": w, "height": 72}, animations="allow"))).convert("RGB")
+            img = Image.open(io.BytesIO(pg.screenshot(clip={"x": 0, "y": 0, "width": w, "height": bar_bottom}, animations="allow"))).convert("RGB")
             cdp.send("Animation.setPlaybackRate", {"playbackRate": 0.1})
             pg.wait_for_timeout(60)
             frames.append(img)
@@ -135,7 +137,7 @@ with sync_playwright() as p:
         if w == 1440 and SHOTS:
             for k in (3, 7, 11):
                 if k < n_open: frames[k].save(os.path.join(SHOTS, "mid-%02d-1440.png" % k))
-            small = [f.resize((960, 48)) for f in frames]
+            small = [f.resize((960, int(960 * f.height / f.width))) for f in frames]
             small[0].save(os.path.join(SHOTS, "open-close-1440.gif"), save_all=True, append_images=small[1:], duration=70, loop=0)
         ctx.close()
     br.close()
