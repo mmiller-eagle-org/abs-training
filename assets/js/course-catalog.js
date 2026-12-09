@@ -10,33 +10,45 @@
     // A stalled feed would otherwise leave "Loading courses…" on screen forever
     var TIMEOUT_MS = 10000;
 
-    var FORMATS = {
-        virtual: { label: 'Virtual Class', icon: 'laptop_windows' },
-        classroom: { label: 'Classroom', icon: 'groups' },
-        online: { label: 'Self-Paced Online', icon: 'play_circle' },
-        bundle: { label: 'Online Bundle', icon: 'library_books' }
-    };
-    var FORMAT_ORDER = ['virtual', 'classroom', 'online', 'bundle'];
+    // Formats, their labels and icons come from _data/formats.yml (window.absFormats, set in _includes/head.html)
+    var SETTINGS = window.absFormats || { formats: [
+        { id: 'virtual', label: 'Virtual Class', icon: 'laptop_windows', show: 'always' },
+        { id: 'classroom', label: 'Classroom', icon: 'groups', show: 'always' },
+        { id: 'path', label: 'Learning Path', icon: 'route', show: 'always' },
+        { id: 'elearning', label: 'eLearning', icon: 'play_circle', show: 'when-used' }
+    ], aliases: { online: 'elearning', bundle: 'path' } };
+    var FORMATS = {};
+    var FORMAT_ORDER = [];
+    SETTINGS.formats.forEach(function (f) { FORMATS[f.id] = f; FORMAT_ORDER.push(f.id); });
+    var ALIASES = SETTINGS.aliases || {};
     // Card photo for courses without their own (portal photos are copied to assets/images/courses/ by the sync)
     var DEFAULT_IMAGE = '/assets/images/course-default.jpg';
 
-    // offeringType S = self-paced online, H = channel (a bundle of online courses)
+    // offeringType LP = learning path ("Learning Pathway"), H = channel (an older bundle of courses, also a path),
+    // S = self-paced online (eLearning)
     function feedFormat(item) {
         var type = item.contentType || '';
-        if (item.offeringType === 'H' || /channel/i.test(type)) return 'bundle';
-        if (item.offeringType === 'S' || /online/i.test(type)) return 'online';
+        if (item.offeringType === 'LP' || item.offeringType === 'H' || /learning\s*path|channel/i.test(type)) return 'path';
+        if (item.offeringType === 'S' || /online|e-?learning|self-paced/i.test(type)) return 'elearning';
         if (/classroom/i.test(type)) return 'classroom';
         return 'virtual';
     }
 
-    // Course pages state their format in words, such as "Classroom and Virtual Class" or "Online Bundle"
+    // Course pages state their format in words (the labels in _data/formats.yml), such as "Classroom and Virtual Class"
     function siteFormats(text) {
-        if (/bundle/i.test(text)) return ['bundle'];
+        var has = function (id) { return FORMATS[id] && text.toLowerCase().indexOf(FORMATS[id].label.toLowerCase()) !== -1; };
+        if (has('path') || /bundle/i.test(text)) return ['path'];
+        if (has('elearning') || /self-paced|online/i.test(text)) return ['elearning'];
         var list = [];
-        if (/virtual/i.test(text)) list.push('virtual');
-        if (/classroom/i.test(text)) list.push('classroom');
-        if (/self-paced|online/i.test(text)) list.push('online');
+        if (has('virtual')) list.push('virtual');
+        if (has('classroom')) list.push('classroom');
         return list.length ? list : ['virtual'];
+    }
+
+    // A ?format= value, including old ones (online, bundle), as a format id, or '' if unknown
+    function formatId(value) {
+        value = ALIASES[value] || value;
+        return FORMATS[value] ? value : '';
     }
 
     // Most feed records have no description; placeholders such as "This course is about..." are left out
@@ -81,14 +93,67 @@
         });
     }
 
-    function fromFeed(item) {
+    // Market Sector (_data/market_sector.yml, window.absMarketSector from _includes/head.html), with the same rules as
+    // scripts/sync_catalog.py: a course the sync hasn't copied yet gets its industries from a CatalogOut column for the
+    // content object attribute MarketSector (225723077) once Seertech publishes one. The user attribute Market_Sector
+    // (225569412) is never read. Values are matched to each industry's portal_names; unmatched values are ignored.
+    var SECTOR = window.absMarketSector || null;
+
+    function sectorNorm(text) {
+        return String(text == null ? '' : text).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    // 3 = the attribute's id, 2 = its name or label (MarketSector, marketSector, market_sector), 1 = any other
+    // "sector"/"industry" name, 0 = no match
+    function sectorMatch(name) {
+        name = String(name == null ? '' : name).trim();
+        if (!SECTOR || !name || name.indexOf(SECTOR.ignore.id) !== -1 || name === SECTOR.ignore.name) return 0;
+        if (name.indexOf(SECTOR.attribute.id) !== -1) return 3;
+        var squashed = sectorNorm(name).replace(/ /g, '');
+        if (squashed === sectorNorm(SECTOR.attribute.name).replace(/ /g, '') ||
+            squashed === sectorNorm(SECTOR.attribute.label).replace(/ /g, '')) return 2;
+        return /sector|industr/i.test(name) ? 1 : 0;
+    }
+
+    // "Marine, Offshore", "Marine; Offshore", "Marine | Offshore", a list, or objects such as { name: "Marine" }
+    function sectorValues(value) {
+        if (value == null) return [];
+        if (Array.isArray(value)) {
+            return value.reduce(function (all, v) { return all.concat(sectorValues(v)); }, [])
+                .filter(function (v, i, list) { return list.indexOf(v) === i; });
+        }
+        if (typeof value === 'object') value = value.value || value.name || value.label || value.text || '';
+        return String(value).split(/[,;|]/).map(function (v) { return v.trim(); }).filter(Boolean);
+    }
+
+    // The feed column that best matches the attribute, or '' when there is none
+    function sectorKey(items) {
+        var keys = {};
+        items.forEach(function (item) { Object.keys(item || {}).forEach(function (k) { keys[k] = true; }); });
+        var best = '', score = 0;
+        Object.keys(keys).sort().forEach(function (k) {
+            var s = sectorMatch(k);
+            if (s > score) { best = k; score = s; }
+        });
+        return best;
+    }
+
+    function feedIndustries(item, key) {
+        if (!SECTOR || !key) return [];
+        var values = sectorValues(item[key]).map(sectorNorm);
+        return (SECTOR.industries || []).filter(function (industry) {
+            return (industry.names || []).concat(industry.label).some(function (n) { return values.indexOf(sectorNorm(n)) !== -1; });
+        }).map(function (industry) { return industry.id; });
+    }
+
+    function fromFeed(item, sectorColumn) {
         var format = feedFormat(item);
         var id = String(item.courseId);
         return {
             id: id, title: item.courseTitle.trim(), description: usefulDescription(item.shortDescription), tag: '',
             duration: '', formats: [format], formatText: FORMATS[format].label, url: viewUrl(id), onSite: false,
             inFeed: true, code: item.courseIdentifier && item.courseIdentifier !== id ? item.courseIdentifier : '',
-            detailsUrl: item.courseDetailsURL || '', image: DEFAULT_IMAGE, industries: []
+            detailsUrl: item.courseDetailsURL || '', image: DEFAULT_IMAGE, industries: feedIndustries(item, sectorColumn)
         };
     }
 
@@ -133,6 +198,7 @@
     function merge(feedItems) {
         var courses = siteCourses();
         var byId = {};
+        var sectorColumn = sectorKey(feedItems);
         courses.forEach(function (c) { byId[c.id] = c; });
         feedItems.forEach(function (item) {
             var id = String(item.courseId);
@@ -143,7 +209,7 @@
                 known.detailsUrl = item.courseDetailsURL || '';
                 return;
             }
-            byId[id] = fromFeed(item);
+            byId[id] = fromFeed(item, sectorColumn);
             courses.push(byId[id]);
         });
         return courses.sort(byTitle);
@@ -205,8 +271,9 @@
     }
 
     window.absCatalog = {
-        formats: FORMATS, formatOrder: FORMAT_ORDER, loadAll: loadAll, localOnly: localOnly, searchIds: searchIds,
+        formats: FORMATS, formatOrder: FORMAT_ORDER, formatId: formatId, loadAll: loadAll, localOnly: localOnly, searchIds: searchIds,
         terms: terms, matchRank: matchRank, cleanQuery: cleanQuery, viewUrl: viewUrl, byTitle: byTitle,
-        loadFeed: loadFeed, merge: merge, useSiteCourses: useSiteCourses, fold: fold, isListedTitle: isListedTitle
+        loadFeed: loadFeed, merge: merge, useSiteCourses: useSiteCourses, fold: fold, isListedTitle: isListedTitle,
+        sectorMatch: sectorMatch, sectorValues: sectorValues, sectorKey: sectorKey, feedIndustries: feedIndustries
     };
 })();

@@ -1,0 +1,37 @@
+# Course formats: the Format filter on the Course Catalog (/courses/), the format shown on course pages, cards, Featured
+# Courses and header search suggestions, and how the daily sync (scripts/sync_catalog.py) names each portal format.
+# Listed in filter order.
+#   id:     used in links (/courses/?format=path) and by the scripts; don't change it once published
+#   label:  the name visitors see (the sync writes it into each course page's format)
+#   icon:   Material Symbols icon name
+#   show:   always = the filter option is always shown; when-used = shown only while at least one course has the format
+#   portal: how the Seertech portal marks it (search pictogram, CatalogOut contentType / offeringType); for reference
+# A course offered both as a classroom and a virtual class is listed under both, shown as "Classroom and Virtual Class".
+formats:
+  - id: virtual
+    label: Virtual Class
+    icon: laptop_windows
+    show: always
+    portal: pictogram virtual; contentType "Virtual Class"; class offeringType W
+  - id: classroom
+    label: Classroom
+    icon: groups
+    show: always
+    portal: pictogram classroom; contentType "Classroom"; class offeringType C
+  - id: path
+    label: Learning Path
+    icon: route
+    show: always
+    portal: pictogram learning-path (or the older channel bundles); contentType "Learning Pathway"; offeringType LP (or H)
+  # Seertech removed Self-Paced Online in December 2026 and expects to bring it back as eLearning. Nothing needs to change
+  # when they do: courses the portal marks as self-paced get this format and the Enroll Now button, and the filter option
+  # appears by itself. Change the label here if Seertech uses a different name.
+  - id: elearning
+    label: eLearning
+    icon: play_circle
+    show: when-used
+    portal: pictogram self-paced or assessment; contentType "Online"; offeringType S
+# Old ?format= values in links people may have saved, and what they open now
+aliases:
+  online: elearning
+  bundle: path
