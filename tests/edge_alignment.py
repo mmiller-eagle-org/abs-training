@@ -61,6 +61,8 @@ PAGES = {
     "/cookie-policy/": [("breadcrumb", "nav[aria-label='Breadcrumb']", "L"), ("policy text", "main .space-y-12", "L")],
     "/contact/thank-you/": [("breadcrumb", "nav[aria-label='Breadcrumb']", "L"),
                             ("While You Wait card", "section[aria-labelledby='next-title']", "LR")],
+    "/newsroom/": [("breadcrumb", "nav[aria-label='Breadcrumb']", "L"), ("Latest News heading", "#news-title", "L"),
+                   ("news widget area", "[data-newsroom]", "LR")],
 }
 WIDTHS = [1024, 1280, 1440, 1920, 2560]
 
