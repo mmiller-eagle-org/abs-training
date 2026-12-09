@@ -62,6 +62,7 @@ Notes:
 | `cookie-policy.html` | Cookie Policy page at `/cookie-policy/` |
 | `privacy.html`, `_includes/privacy-policy-content.html` | Privacy Policy page at `/privacy/` (footer and Cookie Policy link here). The text is in the include, so a new version can replace it without touching the page; update `last_updated` and `last_updated_iso` in `privacy.html` at the same time |
 | `contact.html`, `assets/js/contact-form.js` | **Contact Us** page at `/contact/` with the Dynamics 365 form (see Contact Us form below) |
+| `newsroom.html`, `assets/images/newsroom/`, `scripts/newsroom_hero.py` | **Newsroom** at `/newsroom/`: hero banner (graphics team image) and the Elfsight Blog widget (see Newsroom below). In the header bar from 1280px, the phone menu and the footer |
 | `contact-thank-you.html`, `assets/js/thank-you.js` | **Thank You** page at `/contact/thank-you/`, shown after a successful submission. `noindex`, not in the sitemap. |
 | `assets/js/course-offerings.js` | Loads class dates from the Seertech feed and formats them |
 | `assets/js/course-catalog.js` | Loads the all-courses feed, merges the course pages and matches search words |
@@ -158,6 +159,15 @@ New portal courses get a page automatically the next day, and a course removed f
   - eLearning: pictogram `self-paced`, `contentType` "Online", `offeringType` S. **Dormant:** Seertech removed Self-Paced Online on December 3, 2026 and expects to bring it back as eLearning. When courses are tagged again, the sync labels them eLearning, their pages get the Enroll Now panel and the filter option appears by itself. If Seertech picks another name, change `label` in the file.
 - On December 3, 2026: 45 Virtual Class, 2 Classroom and Virtual Class (224266683 Maritime Risk Assessment, 226074833), 1 Classroom (224892634 ASC003), 2 Learning Paths (230011083 Cybersecurity for Auditors Web-Based Program, 230353818 Cybersecurity for Auditors Web-Based + Workshop Program), no eLearning. All three main options are always shown (the owner asked for exactly those three).
 - **Why the December 3 refresh missed it:** the sync ran and read the portal correctly, but it only knew the pictograms virtual, classroom, self-paced and channel. Seertech's new `learning-path` value fell through to the default, Virtual Class, and the path's page layout (nine module cards) made it take the first module's "35 minutes" as the duration and miss the description. Fixed: the sync and the catalog script read the format names from `_data/formats.yml` and recognise learning paths.
+
+### Newsroom (`/newsroom/`)
+
+- **The posts live in Elfsight, not in this repository.** They are the Elfsight **Blog** widget "ABS Training Newsroom" (widget ID `65f8a0df-f9f4-4ed6-84d1-148eb31ad8b4`). Write, edit, order and publish posts in the Elfsight dashboard (dash.elfsight.com, ABS account); a published change shows on the site at once, with no pull request or site build. Opening a post shows it on the same page (`/newsroom/?blogPost=<post>`). The embed code (script plus div) is pasted in `newsroom.html` exactly as Elfsight supplies it, and the script loads only on this page.
+- **Page:** page header with the hero banner, breadcrumb, eyebrow, h1 "Newsroom" and an intro line (placeholder wording, marked in `newsroom.html`), then a "Latest News" section with the widget. Space is reserved for the widget so the page doesn't jump; "Loading the latest news" shows until it draws, and after 20 seconds without it a short error note appears (announced to screen readers). The site gives the widget's links the navy focus ring, which Elfsight doesn't provide.
+- **Hero banner:** `assets/images/newsroom/hero-{768,1280,1920,2560}.jpg` and `.webp`, made from one master by `python scripts/newsroom_hero.py <master>` (Pillow). Master **3840 x 1440 px (8:3)**, sRGB, no text in the image. Phones and tablets (below 1024px) show it as a full-color 2:1 strip above the text, cropped from the left; from 1024px it fills the header (400px tall at 1024-1279px, 440px at 1280-1535px, 480px from 1536px) under a navy wash on the left 50-62% where the text sits, cropped from the top, bottom and left, never the right (`object-position: 100% 50%`). Keep faces, logos and the subject in the right 40% and the middle half of the height. The placeholder is the home page's header banner artwork.
+- **Header bar:** at 1024-1279px the bar has no room for a fifth link (Log In would pass the right edge), so Newsroom shows in the bar from 1280px and is in the footer at 1024-1279px (and in the menu below 1024px).
+- **Third parties:** the widget loads from elfsightcdn.com, universe-static.elfsightcdn.com, core.service.elfsight.com, files.elfsightcdn.com and elfsight.com (post images), plus Roboto from Google Fonts. Elfsight's servers set three cookies on their own domains: `elfsight_viewed_recently` (15 seconds, view counting), Cloudflare's `_cfuvid` (session) and `__cf_bm` (30 minutes, bot protection). No local or session storage, no Google Analytics, and it doesn't read the site's consent choice. Not yet listed in the Cookie Policy (see Outstanding items).
+- **Analytics:** the widget is ordinary page content (no iframe or shadow DOM), so `assets/js/analytics.js` sees its clicks: post links stay on this site (no event), and an external link inside a post sends `outbound_click` with link_location "news".
 
 ### Contact Us form (`/contact/`)
 
@@ -280,7 +290,8 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 | [#34](https://github.com/mmiller-eagle-org/abs-training/pull/34) | Dec 3 | Header search opens with a subtle settle instead of a bounce (overshoot about 0.6%, 0.32s ease-out) |
 | [#35](https://github.com/mmiller-eagle-org/abs-training/pull/35) | Dec 3 | Test course allowlist (`_data/shown_test_courses.yml`), Process Safety Management TEST shown again; links in portal descriptions now carry over to course pages (http, https, mailto and tel only; external links open in a new tab) |
 | [#36](https://github.com/mmiller-eagle-org/abs-training/pull/36) | Dec 3 | Formats are now Virtual Class, Classroom and Learning Path (`_data/formats.yml`); Self-Paced Online removed and kept dormant as eLearning; the sync recognises learning paths (format, description, portal link), which the December 3 refresh had labeled Virtual Class |
-| #37 | **open** | Process Safety Management TEST hidden again (removed from `_data/shown_test_courses.yml`; its page, photos and catalog entry deleted) |
+| [#37](https://github.com/mmiller-eagle-org/abs-training/pull/37) | Dec 3 | Process Safety Management TEST hidden again (removed from `_data/shown_test_courses.yml`; its page, photos and catalog entry deleted) |
+| newsroom | **preview** | Newsroom page with the Elfsight blog widget and a hero banner slot for the graphics team; Newsroom in the header (from 1280px), phone menu and footer. Branch only, not live |
 
 ## Outstanding items
 
@@ -329,6 +340,13 @@ Every click event includes `link_location` (header, footer, upcoming_classes, or
 - [ ] When Seertech brings back self-paced courses as eLearning, check one course page shows eLearning and Enroll Now after the next sync (no code change needed; rename the label in `_data/formats.yml` if they use another name).
 - [ ] Ask Seertech to add GTM container `GTM-5W4KPWDJ` to portal.abs-training.com and push `add_to_cart`, `sign_up` and `purchase` events. This allows real enrollment and revenue reporting and Google Ads conversion values.
 - [ ] Optional: ask whether a public all-courses offerings feed (with dates) exists, which would allow a combined class calendar on the site. CatalogOut lists courses only.
+
+### Newsroom
+- [ ] Graphics team: deliver the hero banner master (3840 x 1440 px, sRGB JPG, no text; brief in the Newsroom section), then run `python scripts/newsroom_hero.py <file>` and commit the eight files in `assets/images/newsroom/`.
+- [ ] Replace the placeholder intro line in `newsroom.html`.
+- [ ] Elfsight settings: posts are inset inside the widget's own card; set the layout to full width with no outer padding or background so the posts line up with the page edges, set the font to the site's (Montserrat) or "inherit" so it doesn't load Roboto, and add alt text to each post image if Elfsight allows (today it repeats the post title).
+- [ ] Decide on consent: list the Elfsight cookies in the Cookie Policy (strictly necessary/functional) or load the widget only after consent. Recommendation in the change notes.
+- [ ] Optional: add allowed domains in Elfsight (abs-training.com, www.abs-training.com) so the widget can't be embedded elsewhere; it works on any domain today.
 
 ### Legal, content and approvals
 - [ ] ABS legal review of the Cookie Policy wording and of default-on tracking outside Europe.
