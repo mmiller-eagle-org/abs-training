@@ -59,6 +59,8 @@ LEARNING_PATH_URL = (PORTAL + '/lmt/clmsLearningPathDetails.prMain?site=abs&in_r
                      '&in_language_identifier=en')
 OFFERINGS_FEED = (PORTAL + '/ws/report/out/abs/CatalogObjectOfferingsOut?offset=1&limit=50&date_from=%25'
                   '&available_only=Y&content_object_id={cid}&p_region=gl&location=%25&offering_language=%25')
+# The public all-courses report (also read live by assets/js/course-catalog.js); checked for a Market Sector column
+CATALOG_OUT = PORTAL + '/ws/report/out/abs/CatalogOut?offset=1&limit=100&p_region=gl'
 USER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
               'Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0')
 
@@ -115,6 +117,7 @@ class Portal:
         self.jar = http.cookiejar.CookieJar()
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
         self.session = None
+        self.facets = []
 
     def get(self, url, referer=None, xhr=False, tries=4):
         headers = {'User-Agent': USER_AGENT, 'Accept-Language': 'en-US,en;q=0.9'}
@@ -158,6 +161,8 @@ class Portal:
             data = json.loads(self.get(SEARCH_URL.format(sid=self.session, start=start), referer=CATALOG_URL, xhr=True))
             batch = data.get('results') or []
             more = data['data']['metadata'].get('moreResultsData') or {}
+            if start == 1:
+                self.facets = (data['data']['metadata'].get('facetContainer') or {}).get('facets') or []
             total = int(more.get('total') or 0)
             results.extend(batch)
             if not batch or len(results) >= total or start > 2000:
@@ -421,6 +426,173 @@ def course_categories(widget):
     return categories, skills, list(dict.fromkeys(sectors))
 
 
+# ---------------------------------------------------------------------------------- market sector
+# Which Seertech attribute holds a course's Market Sector (_data/market_sector.yml), and the names each industry in
+# _data/industries.yml accepts (portal_names plus its label). Read without a YAML library (the workflow installs only Pillow).
+def read_market_sector_settings():
+    cfg = {'name': 'MarketSector', 'id': '225723077', 'label': 'Market Sector',
+           'ignore_name': 'Market_Sector', 'ignore_id': '225569412', 'industries': []}
+    path = os.path.join(ROOT, '_data', 'market_sector.yml')
+    if os.path.exists(path):
+        section = ''
+        for line in open(path, encoding='utf-8'):
+            top = re.match(r'^(\w+):\s*(?:#.*)?$', line)
+            if top:
+                section = top.group(1)
+                continue
+            kv = re.match(r'^\s+(name|id|label):\s*["\']?([^"\'#\r\n]+?)["\']?\s*(?:#.*)?$', line)
+            if kv and section in ('attribute', 'ignore'):
+                cfg[kv.group(1) if section == 'attribute' else 'ignore_' + kv.group(1)] = kv.group(2).strip()
+    for line in open(os.path.join(ROOT, '_data', 'industries.yml'), encoding='utf-8'):
+        m = re.match(r'^\s+- id:\s*(\S+)', line)
+        if m:
+            cfg['industries'].append({'id': m.group(1), 'label': '', 'names': []})
+            continue
+        if not cfg['industries']:
+            continue
+        industry = cfg['industries'][-1]
+        m = re.match(r'^\s+label:\s*["\']?(.+?)["\']?\s*$', line)
+        if m and not industry['label']:
+            industry['label'] = m.group(1)
+        m = re.match(r'^\s+portal_names:\s*\[(.*)\]', line)
+        if m:
+            industry['names'] = [n.strip().strip('"\'') for n in m.group(1).split(',') if n.strip()]
+    for industry in cfg['industries']:
+        if industry['label'] and industry['label'] not in industry['names']:
+            industry['names'].append(industry['label'])
+    return cfg
+
+
+def sector_norm(text):
+    """Compares sector names loosely: "Oil & Gas" = "oil and gas", "Market_Sector" = "market sector"."""
+    return re.sub(r'[^a-z0-9]+', ' ', str(text or '').lower().replace('&', ' and ')).strip()
+
+
+def sector_match(name, cfg):
+    """How well a field, column, facet or attribute name matches the MarketSector attribute: 3 its id (225723077),
+    2 its name (MarketSector, marketSector, market_sector) or display label, 1 any other name containing "sector" or
+    "industry", 0 no match. The user attribute Market_Sector (225569412) never matches."""
+    name = str(name or '').strip()
+    if not name or cfg['ignore_id'] in name or name == cfg['ignore_name']:
+        return 0
+    if cfg['id'] in name:
+        return 3
+    squashed = sector_norm(name).replace(' ', '')
+    if squashed in (sector_norm(cfg['name']).replace(' ', ''), sector_norm(cfg['label']).replace(' ', '')):
+        return 2
+    return 1 if re.search(r'sector|industr', name, re.I) else 0
+
+
+def sector_values(value):
+    """A Market Sector value as a list: "Marine, Offshore", "Marine; Offshore", "Marine | Offshore", a list, or
+    objects such as {"name": "Marine"}."""
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        value = value.get('value') or value.get('name') or value.get('label') or value.get('text') or ''
+    if isinstance(value, (list, tuple)):
+        out = []
+        for v in value:
+            out.extend(sector_values(v))
+        return list(dict.fromkeys(out))
+    return list(dict.fromkeys(v.strip() for v in re.split(r'[,;|]', clean(str(value))) if v.strip()))
+
+
+def map_sectors(values, cfg):
+    """Industry labels (in _data/industries.yml order) for portal values, and the values that match no industry
+    (reported, never guessed)."""
+    labels, unmapped = set(), []
+    for v in values:
+        hits = [i['label'] for i in cfg['industries'] if sector_norm(v) in {sector_norm(n) for n in i['names']}]
+        labels.update(hits)
+        if not hits:
+            unmapped.append(v)
+    return [i['label'] for i in cfg['industries'] if i['label'] in labels], unmapped
+
+
+def feed_sectors(items, cfg):
+    """(a) A Market Sector column on the public CatalogOut report: ({course id: values}, column name, match score)."""
+    keys = sorted({k for i in items for k in i})
+    best = max(keys, key=lambda k: sector_match(k, cfg), default='')
+    score = sector_match(best, cfg)
+    if not score:
+        return {}, '', 0
+    out = {}
+    for i in items:
+        values = sector_values(i.get(best))
+        if values:
+            out[str(i.get('courseId'))] = values
+    return out, best, score
+
+
+def facet_sectors(facets, cfg):
+    """(b) A Market Sector facet on the portal's catalog search: (facet name, [(value, course count)], match score)."""
+    best, score = None, 0
+    for f in facets or []:
+        for n in ((f.get('facetName') or {}).get('value'), f.get('trackingName')):
+            s = sector_match(n, cfg)
+            if s > score:
+                best, score = f, s
+    if not best:
+        return '', [], 0
+    values = [(v.get('name') or (v.get('facetValueName') or {}).get('value') or '', v.get('count'))
+              for v in best.get('values') or []]
+    return (best.get('facetName') or {}).get('value') or best.get('trackingName'), values, score
+
+
+def attribute_sectors(fragment, cfg):
+    """(b)/(c) Market Sector shown in portal HTML: an attribute written like the SKU in the content attributes widget,
+    <span class="MarketSector"><label>Market Sector</label>Marine, Offshore</span>, or as "Market Sector: Marine" text.
+    The attribute's name or id in a class/id wins over the display label "Market Sector", which the user attribute
+    Market_Sector shares. Returns (values, what matched, match score)."""
+    best = ([], '', 0)
+    for attrs, label, value in re.findall(r'<(?:span|div|li|p|dd)\b([^>]*)>\s*<label[^>]*>(.*?)</label>(.*?)</(?:span|div|li|p|dd)>',
+                                         fragment or '', re.S):
+        idents = re.findall(r'(?:class|id|data-[\w-]+)="([^"]*)"', attrs)
+        words = [w for ident in idents for w in ident.split()]
+        if any(cfg['ignore_id'] in w or w == cfg['ignore_name'] for w in words):
+            continue
+        ident_score = max([sector_match(w, cfg) for w in words] or [0])
+        label_score = sector_match(clean(label), cfg)
+        score = ident_score + 1 if ident_score >= 2 else max(ident_score, label_score)
+        values = sector_values(re.sub(r'<[^>]+>', ',', value))
+        if score > best[2] and values:
+            best = (values, 'attribute ' + (' '.join(words) or clean(label)), score)
+    if not best[2]:
+        m = re.search(r'Market\s*Sector\s*:\s*([^<\r\n]+)', re.sub(r'<(?!/?label)[^>]+>', ' ', fragment or ''), re.I)
+        if m:
+            best = (sector_values(m.group(1)), 'text "Market Sector:"', 2)
+    return best
+
+
+def result_sectors(result, cfg):
+    """(b) Market Sector on a course's portal search result: a field of the result, or shown in its card text."""
+    for key in sorted(result):
+        if sector_match(key, cfg) and isinstance(result[key], (str, list)):
+            values = sector_values(result[key])
+            if values:
+                return values, 'field ' + key, sector_match(key, cfg)
+    text = ' '.join(x.get('html') or '' for k in ('metadata1', 'metadata2', 'metadata3')
+                    for x in result.get(k) or [] if isinstance(x, dict))
+    return attribute_sectors(text, cfg)
+
+
+MARKET_SECTOR = read_market_sector_settings()
+MATCH_KIND = {3: 'attribute id %s' % MARKET_SECTOR['id'], 2: 'attribute name %s' % MARKET_SECTOR['name'],
+              1: 'a generic sector/industry name'}
+
+
+def market_sector_report(courses, cfg, sources):
+    """The sync log's Market Sector line: where it was found, how many courses are tagged, values that map to no industry."""
+    tagged = sum(1 for c in courses if c.get('market_sectors'))
+    unmapped = sorted({v for c in courses for v in c.get('market_sector_unmapped') or []})
+    if not sources:
+        return ('Market Sector: not found in any public source (checked CatalogOut columns, portal search facets and '
+                'results, course details attributes and categories); industries come from _data/industries.yml')
+    return 'Market Sector: detected in %s; %d of %d courses tagged; unmapped values: %s' % (
+        '; '.join(sorted(sources)), tagged, len(courses), ', '.join(unmapped) or 'none')
+
+
 def pick_tag(title, skills, categories):
     for kind, pattern, tag in TAG_RULES:
         values = {'title': [title], 'skill': skills, 'category': categories}[kind]
@@ -521,6 +693,14 @@ def fetch_course(portal, result):
 
     categories, skills, market_sectors = course_categories(widgets.get('LMT_WIDGET_COURSE_CATEGORIES', ''))
     code = first(r'<label>SKU</label>(.*?)</span>', widgets.get('LMT_WIDGET_CONTENT_ATTRIBUTES', ''))
+    # Market Sector, wherever the portal shows it publicly (main() adds a CatalogOut column and maps the values)
+    sector_sources = ['course categories group'] if market_sectors else []
+    for where, (values, what, score) in (
+            ('course details content attributes', attribute_sectors(widgets.get('LMT_WIDGET_CONTENT_ATTRIBUTES', ''), MARKET_SECTOR)),
+            ('portal search result', result_sectors(result, MARKET_SECTOR))):
+        if values:
+            market_sectors = list(dict.fromkeys(market_sectors + values))
+            sector_sources.append('%s %s (%s)' % (where, what, MATCH_KIND[score]))
 
     offering_types = []
     try:
@@ -575,6 +755,7 @@ def fetch_course(portal, result):
         'categories': categories,
         'skills': skills,
         'market_sectors': market_sectors,
+        'market_sector_sources': sector_sources,
         'price': first(r'class="cost">(.*?)</span>', meta1),
         'image': urllib.parse.urljoin(PORTAL, html.unescape(image)) if image else '',
         'portal_url': LEARNING_PATH_URL.format(cid=cid) if learning_path
@@ -799,6 +980,12 @@ def main():
     for f in failed:
         print('WARNING: kept the previous snapshot for ' + f)
 
+    sector_line = apply_market_sectors(portal, courses)
+    print(sector_line)
+    if os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+            summary.write(sector_line + '\n')
+
     courses.sort(key=lambda c: c['title'].lower())
     missing = [c for c in courses if not c['description']]
     for c in missing:
@@ -815,6 +1002,43 @@ def main():
     sync_images(portal, courses, previous)
     write_all(courses)
     return 0
+
+
+def apply_market_sectors(portal, courses, cfg=MARKET_SECTOR, catalog_items=None):
+    """Adds Market Sector values from a CatalogOut column, maps each course's values to industries (market_sectors,
+    shown by the Industry filter; the portal's own values are kept in market_sector_values) and returns the log line.
+    Courses without a mapped value keep the starter lists in _data/industries.yml."""
+    sources = set()
+    if catalog_items is None:
+        try:
+            catalog_items = json.loads(portal.get(CATALOG_OUT)).get('items') or []
+        except Exception as e:
+            catalog_items = []
+            print('WARNING: CatalogOut not read for Market Sector (%s)' % e)
+    by_id, column, score = feed_sectors(catalog_items, cfg)
+    if column:
+        sources.add('CatalogOut column "%s" (%s)' % (column, MATCH_KIND[score]))
+    facet, values, fscore = facet_sectors(getattr(portal, 'facets', []), cfg)
+    if facet:
+        sources.add('portal search facet "%s" (%s; values: %s)' % (
+            facet, MATCH_KIND[fscore], ', '.join('%s (%s)' % v for v in values) or 'none'))
+    for c in courses:
+        sources.update(c.pop('market_sector_sources', None) or [])
+        raw = list(dict.fromkeys((c.get('market_sector_values') or c.get('market_sectors') or []) + by_id.get(c['id'], [])))
+        labels, unmapped = map_sectors(raw, cfg)
+        c['market_sectors'] = labels
+        c['market_sector_unmapped'] = unmapped
+        if raw:
+            c['market_sector_values'] = raw
+        else:
+            c.pop('market_sector_values', None)
+    line = market_sector_report(courses, cfg, sources)
+    for c in courses:
+        if c.get('market_sector_values'):
+            print('  Market Sector %-10s %-30s -> %-26s %s' % (c['id'], ', '.join(c['market_sector_values'])[:30],
+                                                            ', '.join(c['market_sectors']) or '(unmapped)', c['title']))
+        c.pop('market_sector_unmapped', None)
+    return line
 
 
 def shown_test_courses():
