@@ -1,0 +1,107 @@
+---
+layout: default
+title: Newsroom
+description: News and updates from ABS Training, including new courses, training partnerships and industry developments.
+permalink: /newsroom/
+---
+<!-- Newsroom hero: a full-color banner strip above the text on phones and tablets; from 1024px the banner fills the
+     header with a navy wash over its left side, where the text sits. The wash is solid (92% navy) behind the text
+     column at every width, so white text stays above 4.5:1 over any image. -->
+<style>
+    @media (min-width: 1024px) {
+        .newsroom-wash { background: linear-gradient(90deg, rgba(0, 42, 78, 0.92) 0%, rgba(0, 42, 78, 0.92) 62%, rgba(0, 42, 78, 0) 85%); }
+    }
+    @media (min-width: 1280px) {
+        .newsroom-wash { background: linear-gradient(90deg, rgba(0, 42, 78, 0.92) 0%, rgba(0, 42, 78, 0.92) 52%, rgba(0, 42, 78, 0) 78%); }
+    }
+    @media (min-width: 1536px) {
+        .newsroom-wash { background: linear-gradient(90deg, rgba(0, 42, 78, 0.92) 0%, rgba(0, 42, 78, 0.92) 50%, rgba(0, 42, 78, 0) 75%); }
+    }
+    /* The Elfsight posts show no focus indicator of their own (WCAG 2.4.7); give them the site's navy ring */
+    [data-newsroom] a:focus-visible, [data-newsroom] button:focus-visible, [data-newsroom] [tabindex]:focus-visible {
+        outline: 3px solid #002A4E !important; outline-offset: 4px; border-radius: 8px;
+    }
+</style>
+<section class="relative overflow-hidden bg-abs-blue lg:h-[400px] xl:h-[440px] 2xl:h-[480px]" aria-labelledby="newsroom-title" data-newsroom-hero>
+    {%- comment -%}
+      HERO BANNER IMAGE (from the graphics team). To swap it: run
+          python scripts/newsroom_hero.py <master image>
+      which writes assets/images/newsroom/hero-{768,1280,1920,2560}.jpg and .webp. Master: 3840 x 1440 px (8:3), sRGB,
+      no text in the image. Desktop crops from the top, bottom and left and keeps the right edge (object-position 100% 50%);
+      phones and tablets show a 2:1 crop that keeps the right side. Keep faces, logos and the subject in the safe area:
+      x 2400-3740 and y 360-1080 of the master (the right 37% and the middle half of the height). The left 60% sits under the navy wash on
+      desktop, so keep it calm (no faces or detail there). The placeholder is the home page's header banner artwork.
+    {%- endcomment -%}
+    {% include training-picture.html dir="newsroom" name="hero" widths="768,1280,1920,2560" width="3840" height="1440" sizes="100vw" priority="true" hidden="true" class="pointer-events-none block w-full aspect-[2/1] object-cover object-[100%_50%] lg:aspect-auto lg:absolute lg:inset-0 lg:h-full" %}
+    <div class="newsroom-wash pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true"></div>
+
+    <div class="relative container mx-auto px-6 lg:px-8 py-10 lg:py-0 lg:h-full lg:flex lg:items-center">
+        <div class="max-w-xl">
+            <nav aria-label="Breadcrumb" class="mb-6">
+                <ol class="flex flex-wrap items-center gap-2 text-xs font-medium text-white/80">
+                    <li><a href="{{ '/' | relative_url }}" class="hover:text-white focus-visible:outline-none focus-visible:underline">Home</a></li>
+                    <li aria-hidden="true">/</li>
+                    <li aria-current="page" class="text-white">Newsroom</li>
+                </ol>
+            </nav>
+            <p class="eyebrow text-white mb-4">ABS Training</p>
+            <h1 id="newsroom-title" class="text-3xl lg:text-5xl font-extrabold text-white leading-tight mb-5">Newsroom</h1>
+            <!-- INTRO LINE: placeholder wording; change it here -->
+            <p class="font-serif text-white leading-relaxed">News and updates from ABS Training, including new courses, training partnerships and industry developments.</p>
+        </div>
+    </div>
+</section>
+
+<section class="py-12 lg:py-16 bg-gray-50" aria-labelledby="news-title">
+    <div class="container mx-auto px-6 lg:px-8">
+        <span class="block w-12 h-1 accent-bar mb-4" aria-hidden="true"></span>
+        <h2 id="news-title" class="text-2xl lg:text-3xl text-abs-blue uppercase tracking-tight mb-8"><span class="font-light">Latest</span> <span class="font-extrabold">News</span></h2>
+
+        <!-- The posts come from Elfsight (Blog widget "ABS Training Newsroom"): they are written and published in the
+             Elfsight dashboard, not in this repository. The space is reserved (about the height of today's four posts at each width) so the page doesn't jump while it loads. -->
+        <div class="relative min-h-[1600px] md:min-h-[1080px] lg:min-h-[800px]" data-newsroom>
+            <p class="absolute inset-x-0 top-0 flex items-center gap-3 text-sm text-gray-700" data-newsroom-loading>
+                <span class="material-symbols-outlined text-[20px] text-abs-blue-light motion-safe:animate-spin" aria-hidden="true">progress_activity</span>
+                Loading the latest news&hellip;
+            </p>
+            <div class="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-700" data-newsroom-error hidden>
+                <p class="font-bold text-abs-blue mb-1">The news feed didn&rsquo;t load.</p>
+                <p>Please try again later, or <a href="{{ '/contact/' | relative_url }}" class="font-bold text-abs-blue underline underline-offset-2 hover:text-abs-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-abs-blue rounded-sm">contact the training team</a>.</p>
+            </div>
+            <noscript>
+                <div class="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-700">Turn on JavaScript to see the latest ABS Training news.</div>
+            </noscript>
+            <!-- Announces only a failure; a successful load needs no announcement -->
+            <p role="status" class="sr-only" data-newsroom-status></p>
+
+            <!-- Elfsight Blog | ABS Training Newsroom -->
+            <script src="https://elfsightcdn.com/platform.js" async></script>
+            <div class="elfsight-app-65f8a0df-f9f4-4ed6-84d1-148eb31ad8b4" data-elfsight-app-lazy></div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Hides "Loading" once the Elfsight widget has drawn its posts; after 20 seconds without them, shows the error note.
+(function () {
+    var box = document.querySelector('[data-newsroom]');
+    if (!box) return;
+    var app = box.querySelector('[class*="elfsight-app-"]');
+    var loading = box.querySelector('[data-newsroom-loading]');
+    var error = box.querySelector('[data-newsroom-error]');
+    var done = false;
+    function rendered() { return app && app.offsetHeight > 80; }
+    function finish(ok) {
+        if (done) return;
+        done = true;
+        observer.disconnect();
+        loading.hidden = true;
+        error.hidden = ok;
+        if (!ok) box.querySelector('[data-newsroom-status]').textContent = 'The news feed didn\u2019t load. Please try again later.';
+        box.classList.remove('min-h-[1600px]', 'md:min-h-[1080px]', 'lg:min-h-[800px]');
+    }
+    var observer = new MutationObserver(function () { if (rendered()) finish(true); });
+    observer.observe(app, { childList: true, subtree: true, attributes: true });
+    setTimeout(function () { finish(rendered()); }, 20000);
+})();
+</script>

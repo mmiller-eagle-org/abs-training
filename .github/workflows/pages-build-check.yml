@@ -28,7 +28,7 @@ jobs:
       - name: Check expected pages exist
         run: |
           set -e
-          for f in index.html cookie-policy/index.html privacy/index.html contact/index.html contact/thank-you/index.html courses/index.html courses/view/index.html sitemap.xml robots.txt CNAME \
+          for f in index.html cookie-policy/index.html privacy/index.html contact/index.html contact/thank-you/index.html newsroom/index.html courses/index.html courses/view/index.html sitemap.xml robots.txt CNAME \
                    assets/js/course-offerings.js assets/js/upcoming-classes.js assets/js/course-catalog.js \
                    assets/js/catalog-page.js assets/js/course-view.js assets/js/contact-form.js assets/js/thank-you.js assets/js/analytics.js assets/js/consent.js assets/js/header-search.js assets/data/search.json; do
             test -f "_site/$f" || { echo "Missing _site/$f"; exit 1; }
@@ -46,10 +46,15 @@ jobs:
           # The Market Sector settings reach the browser as valid JSON
           python3 -c "import re,json,sys; h=open('_site/index.html',encoding='utf-8').read(); d=json.loads(re.search(r'window.absMarketSector = (.*?);</script>',h).group(1)); print('Market Sector attribute:',d['attribute']['name'],d['attribute']['id'],'ignoring',d['ignore']['name']); sys.exit(0 if d['attribute']['id']=='225723077' and len(d['industries'])>=3 else 1)"
           # Every course photo and ABS training graphic the pages use exists (photos come from the sync; graphics from assets/images/training/)
-          python3 -c "import glob,os,re,sys; refs={u for f in glob.glob('_site/**/*.html',recursive=True) for u in re.findall(r'(/assets/images/(?:course|training/)[^\"\s,]+\.(?:jpg|png|webp))',open(f,encoding='utf-8').read())}; missing=[u for u in refs if not os.path.isfile('_site'+u)]; print('Course photos and graphics referenced:',len(refs),'missing:',missing); sys.exit(1 if missing or len(refs)<3 else 0)"
+          python3 -c "import glob,os,re,sys; refs={u for f in glob.glob('_site/**/*.html',recursive=True) for u in re.findall(r'(/assets/images/(?:course|training/|newsroom/)[^\"\s,]+\.(?:jpg|png|webp))',open(f,encoding='utf-8').read())}; missing=[u for u in refs if not os.path.isfile('_site'+u)]; print('Course photos and graphics referenced:',len(refs),'missing:',missing); sys.exit(1 if missing or len(refs)<3 else 0)"
           # The course view page must stay out of search results and the sitemap
           grep -q 'name="robots" content="noindex' _site/courses/view/index.html
           ! grep -q '/courses/view/' _site/sitemap.xml
+          # The Newsroom is in the sitemap, loads the Elfsight script only there, and has its hero banner sizes
+          grep -q '/newsroom/</loc>' _site/sitemap.xml
+          grep -q 'elfsightcdn.com/platform.js' _site/newsroom/index.html
+          if grep -rl --include=index.html 'elfsightcdn.com' _site | grep -v '^_site/newsroom/index.html$'; then echo 'Elfsight loads outside the Newsroom'; exit 1; fi
+          for w in 768 1280 1920 2560; do for x in jpg webp; do test -f "_site/assets/images/newsroom/hero-$w.$x" || { echo "Missing hero-$w.$x"; exit 1; }; done; done
           # The Thank You page is only reached after sending the contact form
           grep -q 'name="robots" content="noindex' _site/contact/thank-you/index.html
           ! grep -q '/contact/thank-you/' _site/sitemap.xml
