@@ -8,7 +8,7 @@ course_id: "226074865"
 code: "C-AML004"
 tag: "Instructor Training"
 duration: "3 days"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Apply STCW training and assessment requirements to course delivery."
   - "Plan structured lesson content using outcome-based learning methods."

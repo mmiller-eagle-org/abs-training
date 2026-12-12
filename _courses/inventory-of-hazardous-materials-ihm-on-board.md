@@ -8,7 +8,7 @@ course_id: "226074838"
 code: "C-ARC002"
 tag: "Maritime"
 duration: "1 day"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Describe the process to become an approved ABS IHM service provider."
   - "Identify examples of hazardous materials on ships."

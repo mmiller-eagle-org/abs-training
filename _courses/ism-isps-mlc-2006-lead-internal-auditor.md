@@ -8,7 +8,7 @@ course_id: "226074870"
 code: "C-ARC014"
 tag: "Auditing"
 duration: "5 days"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Plan integrated audits, including scope, criteria, teams and checklists."
   - "Lead audit teams and conduct effective meetings."

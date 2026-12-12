@@ -8,7 +8,7 @@ course_id: "226074849"
 code: "C-AIS011"
 tag: "Tankers"
 duration: "3 days"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Navigate the OCIMF MTMSA framework."
   - "Interpret key MTMSA elements across terminal operations and management systems."

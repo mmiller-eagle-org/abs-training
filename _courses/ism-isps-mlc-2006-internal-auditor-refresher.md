@@ -8,7 +8,7 @@ course_id: "231277593"
 code: "C-ARC013"
 tag: "Auditing"
 duration: "2 days"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Plan integrated internal audits with clear scope, criteria and checklists."
   - "Gather objective evidence through interviews, records and sampling."

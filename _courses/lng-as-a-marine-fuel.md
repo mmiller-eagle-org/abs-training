@@ -8,7 +8,7 @@ course_id: "226074860"
 code: "C-AST019"
 tag: "Marine Fuels"
 duration: "3 days"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Explain the main benefits and challenges of LNG as a marine fuel."
   - "Recognize the key safety and risk considerations associated with LNG."

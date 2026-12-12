@@ -8,7 +8,7 @@ course_id: "226074856"
 code: "C-AST008"
 tag: "Engineering"
 duration: "2 days"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Perform electrical load and short circuit analysis."
   - "Conduct protective device coordination studies."

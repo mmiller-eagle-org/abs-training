@@ -8,7 +8,7 @@ course_id: "226074846"
 code: "C-AIS004"
 tag: "Hazardous Areas"
 duration: "1 day"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Apply procedures for designating hazardous areas and the application of various codes."
   - "Assess the effect of boundaries, openings, cable penetrations, ventilation, over-pressurization and air locks."

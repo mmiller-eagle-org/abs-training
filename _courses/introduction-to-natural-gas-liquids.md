@@ -8,7 +8,7 @@ course_id: "226074859"
 code: "C-AST013"
 tag: "Gas Carriers"
 duration: "1 day"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Recall the characteristics of natural gas properties based on mass and matter, gas laws, and percentages and molecular weight."
   - "Describe energy demand and natural gas production."

@@ -8,7 +8,7 @@ course_id: "226074842"
 code: "C-ARC011"
 tag: "Maritime Labour"
 duration: "2 days"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Describe Convention provisions concerning inspections."
   - "Explain flag and Port State Control inspections for compliance, enforcement and certification."

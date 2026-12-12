@@ -8,7 +8,7 @@ course_id: "226074840"
 code: "C-ARC006"
 tag: "Auditing"
 duration: "2 days"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Explain core maritime security principles and audit fundamentals."
   - "Interpret the requirements of ISPS Code Parts A and B."

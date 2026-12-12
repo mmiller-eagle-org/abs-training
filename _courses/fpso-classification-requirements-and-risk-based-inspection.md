@@ -8,7 +8,7 @@ course_id: "226074844"
 code: "C-AIS002"
 tag: "Offshore"
 duration: "4 days"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Identify applicable ABS classification requirements for FPSO projects."
   - "Interpret Rules, Guides, standards and regulations for ABS-classed offshore facilities."

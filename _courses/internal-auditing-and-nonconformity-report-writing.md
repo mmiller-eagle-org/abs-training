@@ -8,7 +8,7 @@ course_id: "226074837"
 code: "C-ARC001"
 tag: "Auditing"
 duration: "1 day"
-format: "Virtual Class"
+format: "Classroom and Virtual Class"
 objectives:
   - "Conduct an audit."
   - "Identify and handle nonconformities."
